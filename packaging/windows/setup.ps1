@@ -16,8 +16,9 @@ function Stop-Server([switch]$KeepIcon) {
   # Disabled first, or the repeating trigger starts it again while files are being replaced.
   Disable-ScheduledTask $task -ErrorAction SilentlyContinue | Out-Null
   Stop-ScheduledTask $task -ErrorAction SilentlyContinue
-  # Only what was started from this folder: a Stremio on this computer is left alone.
-  Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$app\") -and -not ($KeepIcon -and $_.Path -eq $tray) } | Stop-Process -Force -ErrorAction SilentlyContinue
+  # Only what was started from this folder: a Stremio on this computer is left alone. During an update
+  # the installer itself runs from the folder "update".
+  Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$app\") -and -not $_.Path.StartsWith("$app\update\") -and -not ($KeepIcon -and $_.Path -eq $tray) } | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 1
 }
 
