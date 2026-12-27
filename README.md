@@ -142,7 +142,7 @@ Both installers show the address of the web player at the end: `https://<address
 The server had another name then. Run this installer on the same computer: it takes over the films, the settings and the models of the old server, and then removes it. The address and the ports stay the same, so films, lists and subtitles keep working in the apps. Accounts start again on this server: create them in the web player.
 
 > [!IMPORTANT]
-> The server has no password of its own: whoever reaches ports 11470 and 12470 can watch and change its settings. Keep it inside your network and do not forward those ports on the router.
+> The server has no password of its own: whoever reaches ports 11470 and 12470 can watch and change its settings. Keep it inside your network and do not forward those ports on the router. On Windows, the devices of the same network reach it even when Windows calls that network public: stop the server on a laptop that you take to other networks.
 
 ### 👤 Accounts
 

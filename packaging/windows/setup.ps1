@@ -54,7 +54,7 @@ function Get-Model($from, $to, $sha) {
   if ((Test-Path $to) -and (Get-Item $to).Length -gt 0) { return }
   "Downloading $(Split-Path $to -Leaf)"
   New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-  & curl.exe --fail --location --silent --show-error --retry 5 --output "$to.part" $from
+  & curl.exe --fail --location --silent --show-error --retry 5 --connect-timeout 30 --speed-limit 1000 --speed-time 60 --output "$to.part" $from
   if ($LASTEXITCODE) { throw "download failed: $from" }
   if ($sha -and (Get-FileHash "$to.part" -Algorithm SHA256).Hash -ne $sha) { Remove-Item "$to.part"; throw "damaged download: $from" }
   Move-Item -Force "$to.part" $to
@@ -145,6 +145,8 @@ function Install-Server {
   Get-NetFirewallRule -Group $task -ErrorAction SilentlyContinue | Remove-NetFirewallRule
   foreach ($protocol in 'TCP', 'UDP') {
     New-NetFirewallRule -DisplayName "KriKas Player ($protocol)" -Group $task -Direction Inbound -Action Allow -Protocol $protocol -Program "$app\server.exe" -Profile Private, Domain | Out-Null
+    # Windows calls most new Wi-Fi networks public: there, only the devices of the same network get in.
+    New-NetFirewallRule -DisplayName "KriKas Player ($protocol, public network)" -Group $task -Direction Inbound -Action Allow -Protocol $protocol -Program "$app\server.exe" -Profile Public -RemoteAddress LocalSubnet | Out-Null
   }
   # Does the updates asked for in the web player. Left as it is when it exists: during an update it
   # is the one running this installer.
