@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const ReactDOM = require('react-dom');
@@ -106,6 +107,11 @@ const ControlBar = React.forwardRef(({
             }
         }
     }, [paused, onPlayRequested, onPauseRequested]);
+    const onRewindButtonClick = React.useCallback(() => {
+        if (typeof onSeekRequested === 'function') {
+            onSeekRequested(0);
+        }
+    }, [onSeekRequested]);
     const onNextVideoButtonClick = React.useCallback(() => {
         if (nextVideo !== null && typeof onNextVideoRequested === 'function') {
             onNextVideoRequested();
@@ -165,6 +171,14 @@ const ControlBar = React.forwardRef(({
                 <Button className={classnames(styles['control-bar-button'], { 'disabled': typeof paused !== 'boolean' })} title={paused ? t('PLAYER_PLAY') : t('PLAYER_PAUSE')} tabIndex={-1} onMouseDown={onPlayPauseButtonMouseDown} onClick={onPlayPauseButtonClick}>
                     <Icon className={styles['icon']} name={typeof paused !== 'boolean' || paused ? 'play' : 'pause'} />
                 </Button>
+                {
+                    !live ?
+                        <Button className={classnames(styles['control-bar-button'], { 'disabled': time === null || duration === null })} title={t('REWIND_TO_BEGINNING')} tabIndex={-1} onClick={onRewindButtonClick}>
+                            <Icon className={styles['icon']} name={'replay'} />
+                        </Button>
+                        :
+                        null
+                }
                 {
                     nextVideo !== null ?
                         <Button className={classnames(styles['control-bar-button'])} title={t('PLAYER_NEXT_VIDEO')} tabIndex={-1} onClick={onNextVideoButtonClick}>
