@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "lib": ["ESNext", "DOM", "DOM.Iterable"],
+        "jsx": "react",
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "types": ["node"],
+        "paths": {
+            "stremio/*": ["./src/*"],
+            "@stremio/stremio-icons/react": ["./src/icons/index.tsx"]
+        },
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "allowJs": true,
+        "checkJs": false,
+        "noEmit": false,
+        "strict": true,
+    },
+    "include": [
+        "src/",
+    ]
+}

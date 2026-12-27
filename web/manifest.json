@@ -1,0 +1,84 @@
+{
+    "name": "KriKas Player",
+    "short_name": "KriKas Player",
+    "description": "Films, series and live TV from your own home server",
+    "background_color": "#17121c",
+    "theme_color": "#17121c",
+    "orientation": "any",
+    "display": "standalone",
+    "display_override": ["standalone"],
+    "id": "./",
+    "scope": "./",
+    "start_url": "./",
+    "launch_handler": {
+        "client_mode": "focus-existing"
+    },
+    "shortcuts": [
+        {
+            "name": "Search",
+            "url": "./#/search"
+        },
+        {
+            "name": "Library",
+            "url": "./#/library"
+        },
+        {
+            "name": "Continue Watching",
+            "short_name": "Continue",
+            "url": "./#/continuewatching"
+        }
+    ],
+    "icons": [
+        {
+            "src": "favicons/icon_256x256.ico?v=krikas",
+            "sizes": "256x256",
+            "type": "image/vnd.microsoft.icon"
+        },
+        {
+            "src": "images/maskable_icon_512x512.png?v=krikas",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "images/maskable_icon_196x196.png?v=krikas",
+            "sizes": "196x196",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "images/icon_512x512.png?v=krikas",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "images/icon_196x196.png?v=krikas",
+            "sizes": "196x196",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "images/monochrome_icon_512x512.png?v=krikas",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "monochrome"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "screenshots/board_wide.webp",
+            "sizes": "1440x900",
+            "type": "image/webp",
+            "form_factor": "wide",
+            "label": "Homescreen of KriKas Player"
+        },
+        {
+            "src": "screenshots/board_narrow.webp",
+            "sizes": "414x896",
+            "type": "image/webp",
+            "form_factor": "narrow",
+            "label": "Homescreen of KriKas Player"
+        }
+    ]
+}

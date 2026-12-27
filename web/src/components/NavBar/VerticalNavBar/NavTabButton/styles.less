@@ -1,0 +1,90 @@
+// Copyright (C) 2017-2024 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.nav-tab-button-container {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0 0.9rem;
+    border-radius: var(--control-radius);
+    color: var(--foreground-color-secondary);
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+
+    &:focus-visible {
+        outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+        outline-offset: calc(-1 * var(--focus-outline-size));
+    }
+
+    @media (pointer: fine) {
+        &:hover {
+            color: var(--foreground-color-primary);
+            background-color: var(--surface-background-color);
+        }
+    }
+
+    &:global(.selected) {
+        color: var(--accent-foreground-color);
+        background: var(--accent-gradient);
+
+        .label {
+            font-weight: 600;
+        }
+    }
+
+    .icon, .logo {
+        flex: none;
+        width: 1.7rem;
+        height: 1.7rem;
+        color: inherit;
+    }
+
+    .label {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 1.05rem;
+        font-weight: 500;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: inherit;
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .nav-tab-button-container {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.3rem;
+        padding: 0 0.15rem;
+
+        .label {
+            flex: none;
+            max-width: 100%;
+            font-size: 0.72rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .nav-tab-button-container {
+        height: 3.9rem;
+
+        &:global(.selected) {
+            color: var(--accent-background-color);
+            background: transparent;
+        }
+    }
+}
+
+@media (pointer: coarse) {
+    .nav-tab-button-container {
+        transition: scale 100ms ease-out;
+
+        &:active {
+            scale: 0.94;
+        }
+    }
+}

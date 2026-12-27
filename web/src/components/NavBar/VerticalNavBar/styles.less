@@ -1,0 +1,123 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.vertical-nav-bar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    width: calc(var(--vertical-nav-bar-size) - 1rem);
+    margin: calc(1rem + var(--safe-area-inset-top)) 0 1rem 1rem;
+    padding: 0 0.8rem 0.8rem;
+    border-radius: 2.2rem 0.7rem 2.2rem 0.7rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    background-color: var(--modal-background-color);
+    box-shadow: 0 0.6rem 2rem var(--drop-shadow-color);
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .brand {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        height: 6.2rem;
+        margin: 0 -0.8rem 1rem;
+        padding: 0 1.3rem;
+        background: radial-gradient(130% 150% at 15% 0%, color-mix(in srgb, var(--accent-background-color) 42%, transparent), transparent 75%);
+
+        .symbol {
+            flex: none;
+            width: 3.6rem;
+            height: 3.6rem;
+            object-fit: contain;
+        }
+
+        .name {
+            display: flex;
+            flex-direction: column;
+            font-size: 1.4rem;
+            line-height: 1.05;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            color: var(--foreground-color-primary);
+
+            .second {
+                font-size: 1rem;
+                font-weight: 500;
+                letter-spacing: 0;
+                color: var(--accent-background-color);
+            }
+        }
+    }
+
+    .nav-tab-button {
+        flex: none;
+        height: 3.25rem;
+
+        // Settings stay at the foot of the menu.
+        &:last-child {
+            margin-top: auto;
+        }
+    }
+}
+
+@media only screen and (max-width: @small) {
+    .vertical-nav-bar-container {
+        width: calc(var(--vertical-nav-bar-size) - 0.75rem);
+        margin-left: 0.75rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+
+        .brand {
+            justify-content: center;
+            margin: 0 -0.5rem 0.5rem;
+            padding: 0;
+
+            .name {
+                display: none;
+            }
+        }
+
+        .nav-tab-button {
+            height: 3.9rem;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .vertical-nav-bar-container {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+        height: var(--vertical-nav-bar-size);
+        width: 100%;
+        margin: 0;
+        padding: 0 0.75rem;
+        overflow-y: hidden;
+        overflow-x: auto;
+        background-color: var(--modal-background-color);
+        border-radius: 1.6rem 1.6rem 0 0;
+
+        .brand {
+            display: none;
+        }
+
+        .nav-tab-button {
+            flex: 1 1 0;
+            min-width: 0;
+
+            &:last-child {
+                display: none;
+            }
+        }
+    }
+}

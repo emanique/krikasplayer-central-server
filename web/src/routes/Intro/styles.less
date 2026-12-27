@@ -1,0 +1,300 @@
+// Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
+
+@import (reference) '~stremio/common/screen-sizes.less';
+
+.intro-container {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 100%;
+    padding-top: var(--safe-area-inset-top);
+    padding-right: var(--safe-area-inset-right);
+    padding-bottom: var(--safe-area-inset-bottom);
+    padding-left: var(--safe-area-inset-left);
+
+    // Left: the beach of the crab, drawn with gradients only.
+    .heading-container {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 1rem;
+        padding: 4rem;
+        background:
+            radial-gradient(130% 42% at 22% 108%, #e2bf97 0%, #c98f5c 60%, transparent 61%),
+            radial-gradient(150% 46% at 80% 106%, #0e5e6f 0%, #08323f 62%, transparent 63%),
+            radial-gradient(26rem 26rem at 82% 22%, #ffc857 0%, #ff8c26 22%, rgba(242, 68, 10, 0.35) 46%, transparent 70%),
+            linear-gradient(180deg, #2b1a2e 0%, #6b2430 58%, #c5480f 100%);
+
+        .logo-container {
+            flex: none;
+            margin-bottom: 2rem;
+
+            .logo {
+                height: 5.5rem;
+            }
+        }
+
+        .title-container {
+            max-width: 34rem;
+            font-size: 3.6rem;
+            line-height: 1.08;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #fff4e6;
+        }
+
+        .slogan-container {
+            max-width: 30rem;
+            margin-bottom: 14vh;
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: #ffe0c2;
+        }
+    }
+
+    .content-container {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        width: 34rem;
+        padding: 3rem 4.5rem;
+        overflow-y: auto;
+        background-color: var(--background-color-primary);
+
+        &::before, &::after {
+            content: '';
+            flex: 1 0 0;
+        }
+
+        > * {
+            flex: none;
+        }
+
+        .account-note {
+            margin-bottom: 1.75rem;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            color: var(--foreground-color-secondary);
+        }
+
+        .form-button {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 3.4rem;
+            margin-top: 0.75rem;
+            border-radius: var(--control-radius);
+            padding: 0 1rem;
+            outline-offset: calc(-1 * var(--focus-outline-size));
+            background-color: var(--surface-background-color);
+            color: var(--foreground-color-primary);
+            cursor: pointer;
+
+            .icon {
+                flex: none;
+                height: 1.6rem;
+                width: 1.6rem;
+                margin-right: 0.8rem;
+                color: inherit;
+            }
+
+            .label {
+                flex: 0 1 auto;
+                font-size: 1.05rem;
+                font-weight: 600;
+                color: inherit;
+                text-align: center;
+            }
+
+            &:hover, &:focus-visible {
+                outline: var(--focus-outline-size) solid var(--accent-background-color);
+            }
+        }
+
+        .submit-button {
+            color: var(--accent-foreground-color);
+            background-color: var(--accent-background-color);
+
+            &:hover, &:focus-visible {
+                outline-color: var(--foreground-color-primary);
+            }
+        }
+
+        .form-container {
+            position: relative;
+            width: 100%;
+
+            .credentials-text-input {
+                display: block;
+                width: 100%;
+                margin-bottom: 0.75rem;
+                padding: 1rem;
+                border-radius: var(--control-radius);
+                outline-offset: calc(-1 * var(--focus-outline-size));
+                color: var(--foreground-color-primary);
+                background: var(--surface-background-color);
+
+                &:hover, &:focus {
+                    outline: var(--focus-outline-size) solid var(--accent-background-color);
+                }
+            }
+
+            .forgot-password-link-container {
+                display: flex;
+                flex-direction: row;
+                justify-content: flex-end;
+                text-align: right;
+
+                .forgot-password-link {
+                    flex: 0 1 auto;
+                    padding: 0.35rem 0.15rem;
+                    color: var(--accent-background-color);
+
+                    &:hover {
+                        text-decoration: underline;
+                    }
+                }
+            }
+
+            .error-message {
+                margin: 1rem 0;
+                padding: 0 1rem;
+                text-align: center;
+                color: var(--notice-color);
+            }
+        }
+
+        .options-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            margin-top: 1.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--surface-background-color);
+
+            .facebook-button .icon {
+                color: var(--color-facebook);
+            }
+        }
+    }
+}
+
+.loading-modal-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--modal-backdrop-color);
+
+    .loader-container {
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        background-color: var(--modal-background-color);
+
+        @keyframes flash {
+            0% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1.0;
+            }
+        }
+
+        .icon {
+            flex: none;
+            width: 5rem;
+            height: 5rem;
+            color: var(--foreground-color-primary);
+            animation: 1s linear infinite alternate flash;
+        }
+
+        .label {
+            font-size: 1.5rem;
+            color: var(--foreground-color-primary);
+            animation: 1s linear infinite alternate flash;
+        }
+
+        .button {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            height: 3.5rem;
+            width: 100%;
+            border-radius: var(--control-radius);
+            padding: 0 1rem;
+            margin-top: 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--foreground-color-primary);
+            background: var(--surface-background-color);
+
+            &:hover {
+                outline: var(--focus-outline-size) solid var(--foreground-color-primary);
+                background-color: transparent;
+            }
+        }
+    }
+}
+
+@media only screen and (max-width: @xsmall) {
+    .intro-container {
+        flex-direction: column;
+        align-items: stretch;
+        overflow-y: auto;
+
+        .heading-container {
+            flex: none;
+            gap: 0.5rem;
+            padding: 2rem 1.5rem 5.5rem;
+
+            .logo-container {
+                margin-bottom: 1rem;
+
+                .logo {
+                    height: 3.75rem;
+                }
+            }
+
+            .title-container {
+                font-size: 2.2rem;
+            }
+
+            .slogan-container {
+                margin-bottom: 0;
+                font-size: 1.1rem;
+            }
+        }
+
+        .content-container {
+            position: relative;
+            width: 100%;
+            max-width: 36rem;
+            margin: -1.5rem auto 0;
+            padding: 2rem 1.5rem 3rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            overflow: visible;
+        }
+    }
+}
+
+@media only screen and (max-width: @minimum) {
+    .intro-container .content-container {
+        flex: 1 0 auto;
+        max-width: none;
+    }
+}
