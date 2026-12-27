@@ -25,22 +25,7 @@ const { CoreProvider } = require('./core');
 const { FileDropProvider, PlatformProvider } = require('./common');
 const { WindowFocusedProvider } = require('./common/useRouteFocused');
 const { name: os } = require('./common/Platform/device');
-
-// Texts where "Stremio" is this app itself show "KriKas Player" (same list as app/build.rs in
-// the Windows app). The others are about Stremio itself.
-const APP_NAME_KEYS = [
-    'STORAGE_FULL_TEXT', 'UPGRADE', 'MANUAL_UPDATE_TITLE', 'MANUAL_UPDATE_LINE1', 'UPDATER_TITLE',
-    'ABOUT_STREMIO', 'EXTERNAL_OPENING_YOUTUBE', 'EXTERNAL_OPENING_APP', 'CALENDAR_ADDED',
-    'RESTART_REQUIRED_MESSAGE', 'TIP_LOCALFILES', 'WELCOME_DOWNLOADS_BODY', 'SETTINGS_IMPORT_ACCOUNT_DESC',
-    'WEBSITE_DATA_EXPORT_DESCRIPTION'
-];
-
-const withAppName = (texts) => ({
-    ...texts,
-    ...Object.fromEntries(APP_NAME_KEYS
-        .filter((key) => typeof texts[key] === 'string')
-        .map((key) => [key, texts[key].replace(/Stremio/g, 'KriKas Player')]))
-});
+const { withAppName } = require('./common/appName');
 
 const translations = Object.fromEntries(Object.entries(stremioTranslations()).map(([key, value]) => [key, {
     translation: { ...withAppName(value), ...krikasTexts[key] }

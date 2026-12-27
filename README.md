@@ -148,7 +148,7 @@ The server had another name then. Run this installer on the same computer: it ta
 
 The first time, choose **Create an account** in the web player. The account lives on this server: email and password are only used to sign in here, and no email is ever sent. Each account has profiles, each with its own library, *Continue Watching*, add-ons and optional PIN.
 
-- **Password forgotten:** *Forgot password* writes a code to `accounts/password-reset.txt`, beside the settings of the server. Whoever runs the server reads it there and gives it to the person.
+- **Password forgotten:** *Forgot password* writes a code to `krikasplayer-password-reset.txt`, in the `config` folder of the server. Whoever runs the server reads it there and gives it to the person.
 - **Library from somewhere else:** *Settings → Account → Bring in a file* adds the library and the add-ons of an exported file.
 - **Open to the network:** anyone who reaches the server can create an account on it. Over `http` the password travels without encryption inside your network: use the `https` address to avoid it.
 

@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const { useTranslation } = require('react-i18next');
@@ -6,6 +7,7 @@ const PropTypes = require('prop-types');
 const { deepEqual } = require('fast-equals');
 const { useCore } = require('stremio/core');
 const ModalDialog = require('stremio/components/ModalDialog');
+const { addonText } = require('stremio/common/appName');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const { usePlatform } = require('stremio/common/Platform');
 const useProfile = require('stremio/common/useProfile');
@@ -32,11 +34,11 @@ function withRemoteAndLocalAddon(AddonDetails) {
             <AddonDetails
                 {...props}
                 id={addon.manifest.id}
-                name={addon.manifest.name}
+                name={addonText(addon.manifest.name)}
                 version={addon.manifest.version}
                 background={addon.manifest.background}
                 logo={addon.manifest.logo}
-                description={addon.manifest.description}
+                description={addonText(addon.manifest.description)}
                 types={addon.manifest.types}
                 transportUrl={addon.transportUrl}
                 official={addon.flags.official}
@@ -218,7 +220,7 @@ const AddonDetailsModal = ({ transportUrl, onCloseRequest }) => {
         return addonDetails.remoteAddon?.content.type === 'Ready' ? addonDetails.remoteAddon.content.content.manifest.background : null;
     }, [addonDetails.remoteAddon]);
     return (
-        <ModalDialog className={styles['addon-details-modal-container']} title={t('STREMIO_COMMUNITY_ADDON')} checkboxes={[...modalCheckboxes, ...addonCheckboxes]} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
+        <ModalDialog className={styles['addon-details-modal-container']} title={t('ADDONS')} checkboxes={[...modalCheckboxes, ...addonCheckboxes]} buttons={modalButtons} background={modalBackground} onCloseRequest={onCloseRequest}>
             {
                 addonDetails.selected === null ?
                     <div className={styles['addon-details-message-container']}>
@@ -255,7 +257,7 @@ const AddonDetailsModalFallback = ({ onCloseRequest }) => {
     const { t } = useTranslation();
     return <ModalDialog
         className={styles['addon-details-modal-container']}
-        title={t('STREMIO_COMMUNITY_ADDON')}
+        title={t('ADDONS')}
         onCloseRequest={onCloseRequest}
     >
         <div className={styles['addon-details-message-container']}>

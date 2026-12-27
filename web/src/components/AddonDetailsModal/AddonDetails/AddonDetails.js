@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const { useTranslation } = require('react-i18next');
@@ -41,7 +42,8 @@ const AddonDetails = ({ className, id, name, version, logo, description, types, 
                     null
             }
             {
-                typeof transportUrl === 'string' && transportUrl.length > 0 ?
+                // The address of what came with the server tells the person nothing.
+                !official && typeof transportUrl === 'string' && transportUrl.length > 0 ?
                     <div className={styles['section-container']}>
                         <span className={styles['section-header']}>{`${t('URL')}:`}</span>
                         <span className={classnames(styles['section-label'], styles['transport-url-label'])}>{transportUrl}</span>

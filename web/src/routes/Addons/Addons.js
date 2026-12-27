@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const { useParams } = require('react-router');
@@ -9,6 +10,7 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const { useCore } = require('stremio/core');
 const { usePlatform, useBinaryState, withCoreSuspender } = require('stremio/common');
 const { AddonDetailsModal, Button, Image, MainNavBars, ModalDialog, SearchBar, SharePrompt, TextInput, MultiselectMenu } = require('stremio/components');
+const { addonText } = require('stremio/common/appName');
 const useToast = require('stremio/common/Toast/useToast');
 const receivesWatchActivity = require('stremio/components/AddonDetailsModal/receivesWatchActivity');
 const Addon = require('./Addon');
@@ -188,10 +190,10 @@ const Addons = () => {
                                                     key={index}
                                                     className={classnames(styles['addon'], 'animation-fade-in')}
                                                     id={addon.manifest.id}
-                                                    name={addon.manifest.name}
+                                                    name={addonText(addon.manifest.name)}
                                                     version={addon.manifest.version}
                                                     logo={addon.manifest.logo}
-                                                    description={addon.manifest.description}
+                                                    description={addonText(addon.manifest.description)}
                                                     types={addon.manifest.types}
                                                     behaviorHints={addon.manifest.behaviorHints}
                                                     installed={addon.installed}
@@ -228,10 +230,10 @@ const Addons = () => {
                                                         key={index}
                                                         className={classnames(styles['addon'], 'animation-fade-in')}
                                                         id={addon.manifest.id}
-                                                        name={addon.manifest.name}
+                                                        name={addonText(addon.manifest.name)}
                                                         version={addon.manifest.version}
                                                         logo={addon.manifest.logo}
-                                                        description={addon.manifest.description}
+                                                        description={addonText(addon.manifest.description)}
                                                         types={addon.manifest.types}
                                                         behaviorHints={addon.manifest.behaviorHints}
                                                         installed={addon.installed}
@@ -301,7 +303,7 @@ const Addons = () => {
                                 renderFallback={renderLogoFallback}
                             />
                             <div className={styles['name-container']}>
-                                <span className={styles['name']}>{typeof sharedAddon.manifest.name === 'string' && sharedAddon.manifest.name.length > 0 ? sharedAddon.manifest.name : sharedAddon.manifest.id}</span>
+                                <span className={styles['name']}>{typeof sharedAddon.manifest.name === 'string' && sharedAddon.manifest.name.length > 0 ? addonText(sharedAddon.manifest.name) : sharedAddon.manifest.id}</span>
                                 {
                                     typeof sharedAddon.manifest.version === 'string' && sharedAddon.manifest.version.length > 0 ?
                                         <span className={styles['version']}>{t('ADDON_VERSION_SHORT', { version: sharedAddon.manifest.version })}</span>

@@ -1,4 +1,7 @@
+// Changed for KriKas Player, 2026-12-27.
+
 import React from 'react';
+import { addonText } from 'stremio/common/appName';
 import styles from './Item.less';
 import Icon from '@stremio/stremio-icons/react';
 import { Button } from 'stremio/components';
@@ -17,12 +20,12 @@ const Item = ({ handleUninstall, ...addon }: Props) => {
                         <Image
                             className={styles['icon']}
                             src={addon.manifest.logo}
-                            alt={addon.manifest.name}
+                            alt={addonText(addon.manifest.name)}
                         />
                         :
                         <Icon className={styles['icon']} name={'addons'} />
                 }
-                <div className={styles['title']}>{addon.manifest.name}</div>
+                <div className={styles['title']}>{addonText(addon.manifest.name)}</div>
             </div>
             {!addon.flags?.protected && (
                 <Button

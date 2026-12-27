@@ -1,9 +1,11 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
+import { addonText } from 'stremio/common/appName';
 import useTranslate from 'stremio/common/useTranslate';
 import CatalogCard from './CatalogCard';
 import styles from './CatalogGroups.less';
@@ -31,7 +33,7 @@ const CatalogGroups = ({ className, compact = false, catalogs, query, full, onTo
         const normalizedQuery = query.trim().toLocaleLowerCase();
         return catalogs.reduce<Group[]>((groups, catalog) => {
             const title = catalogTitle(catalog) ?? catalog.name;
-            const addonName = catalog.addon.manifest.name;
+            const addonName = addonText(catalog.addon.manifest.name);
             if (!`${title} ${addonName}`.toLocaleLowerCase().includes(normalizedQuery)) {
                 return groups;
             }

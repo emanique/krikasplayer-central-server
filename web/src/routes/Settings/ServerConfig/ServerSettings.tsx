@@ -105,6 +105,8 @@ const BLOCKED_UPDATES = 'Bloqueado neste servidor: não foi instalado pelo pacot
 const toDisplay = (f: Field, v: any): string => {
     if (v === null || v === undefined) return '';
     if (Array.isArray(v)) return v.join(', ');
+    // The folder of the server, without the technical name of the one inside it.
+    if (f.key === 'cacheRoot') return String(v).replace(/[\\/]stremio-server[\\/]?$/, '');
     if (f.unit === 'GB') return String(Math.round((Number(v) / GB) * 10) / 10);
     if (f.unit === 'MB/s') return String(Math.round((Number(v) / MB) * 10) / 10);
     return String(v);

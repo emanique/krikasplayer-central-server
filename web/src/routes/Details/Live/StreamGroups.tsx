@@ -1,8 +1,10 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from 'stremio/common';
+import { addonText } from 'stremio/common/appName';
 import useStreamingServer from 'stremio/common/useStreamingServer';
 import { Stream } from '../Streams';
 import LiveFlag from 'stremio/components/LiveFlag';
@@ -31,7 +33,7 @@ const ReadyGroups = ({ streams, playerType, onClose }: ReadyGroupsProps) => {
                     resource.content.type === 'Ready' && resource.content.content.length > 0 ?
                         <div key={resource.addon.transportUrl} className={styles['group']}>
                             <div className={styles['group-label']}>
-                                <div className={styles['addon-name']}>{resource.addon.manifest.name}</div>
+                                <div className={styles['addon-name']}>{addonText(resource.addon.manifest.name)}</div>
                                 <div>{resource.content.content.length}</div>
                             </div>
                             {
@@ -42,7 +44,7 @@ const ReadyGroups = ({ streams, playerType, onClose }: ReadyGroupsProps) => {
                                         stream={stream}
                                         playerType={playerType}
                                         streamingServer={streamingServer}
-                                        addonName={resource.addon.manifest.name}
+                                        addonName={addonText(resource.addon.manifest.name)}
                                         onPlay={onClose}
                                     />
                                 ))

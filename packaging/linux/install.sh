@@ -44,7 +44,7 @@ check_system() {
   [ "$(printf '%s\n2.35\n' "$glibc" | sort -V | head -1)" = 2.35 ] || die "this system is too old: Ubuntu 22.04, Debian 12 or newer is needed"
   [ -d /run/systemd/system ] || die "systemd is not running"
   if ! systemctl is-active --quiet $SVC && ! systemctl is-active --quiet $OLD && ss -Hltn 2>/dev/null | awk '{print $4}' | grep -qE ':(11470|12470)$'; then
-    die "another program already uses port 11470 or 12470 (perhaps a Stremio server): stop it and try again"
+    die "another program already uses port 11470 or 12470 (perhaps another media server): stop it and try again"
   fi
 }
 
@@ -120,7 +120,7 @@ install_drivers() {
 take_over_old() {
   [ -d /opt/$OLD ] || [ -d /var/lib/$OLD ] || return 0
   [ ! -e $DATA/config ] || return 0
-  say "Taking over the installation of $OLD"
+  say "Taking over the older version"
   systemctl disable --quiet --now stremio-central-update.path $OLD 2>/dev/null || true
   # The account is renamed, so that it still owns its files, wherever the cache is.
   if id $OLD_USR >/dev/null 2>&1 && ! id $USR >/dev/null 2>&1; then

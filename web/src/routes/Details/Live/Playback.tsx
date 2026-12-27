@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useMemo } from 'react';
 import classNames from 'classnames';
@@ -6,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import { useProfile } from 'stremio/common';
+import { addonText } from 'stremio/common/appName';
 import { EPGProgram } from 'stremio/common/EPG';
 import PlayButton from '../Actions/PlayButton';
 import useStreamPlay from '../Streams/useStreamPlay';
@@ -31,7 +33,7 @@ const Playback = ({ className, streams, streamsOpen, inLibrary, current, live, n
     const readyStreams = useMemo(() => {
         return streams.flatMap((resource) => {
             return resource.content.type === 'Ready' ?
-                resource.content.content.map((stream) => ({ stream, addonName: resource.addon.manifest.name }))
+                resource.content.content.map((stream) => ({ stream, addonName: addonText(resource.addon.manifest.name) }))
                 :
                 [];
         });

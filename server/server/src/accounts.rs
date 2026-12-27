@@ -44,7 +44,7 @@ const WAIT_AFTER_TRIES: Duration = Duration::from_secs(30);
 const RESET_LASTS: Duration = Duration::from_secs(60 * 60);
 const EXPORT_LASTS: Duration = Duration::from_secs(10 * 60);
 /// Where the code to choose a new password is written: whoever reads it runs this server.
-const RESET_FILE: &str = "password-reset.txt";
+const RESET_FILE: &str = "krikasplayer-password-reset.txt";
 const LIBRARY: &str = "libraryItem";
 
 #[derive(Debug)]
@@ -130,6 +130,7 @@ struct Store {
 
 pub struct Accounts {
     dir: PathBuf,
+    reset_file: PathBuf,
     default_addons: Vec<Value>,
     store: Mutex<Store>,
 }
@@ -195,6 +196,11 @@ fn success() -> Answer {
 impl Accounts {
     pub fn new(config_dir: &Path) -> Self {
         let dir = config_dir.join("accounts");
+        // The person sees where this file is: outside the folder with the technical name.
+        let reset_file = match config_dir.parent() {
+            Some(parent) if config_dir.ends_with("stremio-server") => parent.join(RESET_FILE),
+            _ => config_dir.join(RESET_FILE),
+        };
         let mut store = Store::default();
         match std::fs::read(dir.join("index.json")) {
             Ok(content) => match serde_json::from_slice(&content) {
@@ -211,7 +217,7 @@ impl Accounts {
             Err(_) => {}
         }
         let default_addons = serde_json::from_slice(&stremio_official_addons::get_addons_string()).unwrap_or_default();
-        Self { dir, default_addons, store: Mutex::new(store) }
+        Self { dir, reset_file, default_addons, store: Mutex::new(store) }
     }
 
     fn lock(&self) -> MutexGuard<'_, Store> {
@@ -475,11 +481,11 @@ impl Accounts {
                 let code = random_hex(5);
                 std::fs::create_dir_all(&self.dir)?;
                 let line = format!("{email}: {code}\n");
-                write_private(&self.dir.join(RESET_FILE), line.as_bytes())?;
+                write_private(&self.reset_file, line.as_bytes())?;
                 store.resets.insert(user.id, (session_id(&code), Instant::now()));
             }
         }
-        Ok(json!({ "success": true, "file": self.dir.join(RESET_FILE).display().to_string() }))
+        Ok(json!({ "success": true, "file": self.reset_file.display().to_string() }))
     }
 
     fn reset(&self, body: &Value) -> Answer {
@@ -498,7 +504,7 @@ impl Accounts {
             store.resets.remove(&id);
             id
         };
-        let _ = std::fs::remove_file(self.dir.join(RESET_FILE));
+        let _ = std::fs::remove_file(&self.reset_file);
         self.set_password(&id, hash, None)
     }
 
@@ -1183,7 +1189,7 @@ mod tests {
         let accounts = Accounts::new(dir.path());
         let old = sign_up(&accounts, "ana@example.com");
         call(&accounts, "requestPasswordReset", json!({ "email": "ana@example.com" }));
-        let file = std::fs::read_to_string(dir.path().join("accounts").join(RESET_FILE)).unwrap();
+        let file = std::fs::read_to_string(dir.path().join(RESET_FILE)).unwrap();
         let code = file.trim().rsplit(' ').next().unwrap();
         let with = |code: &str| json!({ "email": "ana@example.com", "code": code, "newPassword": "another1" });
         assert_eq!(refused(&accounts, "resetPassword", with("0000000000")), REFUSED);

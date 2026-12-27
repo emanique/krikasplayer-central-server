@@ -96,7 +96,7 @@ function Move-OldInstallation {
   $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{6F0B3E0C-52D1-4C0B-9C64-2C1C2B7E5A11}_is1'
   $entry = Get-ItemProperty $key -ErrorAction SilentlyContinue
   if (-not $entry) { return }
-  "Taking over the installation of $old"
+  "Taking over the older version"
   $oldApp = $entry.InstallLocation.TrimEnd('\')
   if (Test-Path "$oldApp\setup.ps1") {
     $stop = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$oldApp\setup.ps1`" -Stop" -Wait -PassThru -WindowStyle Hidden

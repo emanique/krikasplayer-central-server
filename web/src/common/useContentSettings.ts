@@ -1,7 +1,9 @@
 // Copyright (C) 2017-2024 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import { useCallback, useMemo, useState } from 'react';
 import { useCore } from 'stremio/core';
+import { addonText } from 'stremio/common/appName';
 import useTranslate from 'stremio/common/useTranslate';
 
 const GROUPS = ['Board', 'Search', 'Streams'];
@@ -34,7 +36,7 @@ const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
     const core = useCore();
 
     const contentToLabel = useCallback((addon: Addon, catalog: ResourceRequestPath) => {
-        const name = addon.manifest.name;
+        const name = addonText(addon.manifest.name);
         const title = catalogTitle({ addon, ...catalog }, true);
         return name + (title ? ` - ${title}` : '');
     }, [catalogTitle]);
@@ -97,7 +99,7 @@ const useContentSettings = ({ contentSettings, variant, profileId }: Props) => {
             .map(({ key, addon, catalog, position, hidden, title }) => ({
                 id: key,
                 icon: addon.manifest.logo,
-                label: title ? title : contentToLabel(addon, catalog),
+                label: title ? addonText(title) : contentToLabel(addon, catalog),
                 position,
                 active: !hidden,
             }))

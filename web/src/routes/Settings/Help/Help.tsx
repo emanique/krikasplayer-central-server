@@ -13,7 +13,10 @@ type Props = {
 
 // GPL: the source is the one of this version, in our repository.
 const REPOSITORY = 'https://github.com/emanique/krikasplayer-central-server';
-const SOURCE_CODE = `${REPOSITORY}/tree/${/^v\d/.test(process.env.COMMIT_HASH ?? '') ? process.env.COMMIT_HASH : 'main'}`;
+const VERSION = /^v\d/.test(process.env.COMMIT_HASH ?? '') ? process.env.COMMIT_HASH : 'main';
+const SOURCE_CODE = `${REPOSITORY}/tree/${VERSION}`;
+// Who wrote what this is made of, with the notices that their licences ask for.
+const CREDITS = `${REPOSITORY}/blob/${VERSION}/packaging/THIRD-PARTY.md`;
 
 const Help = ({ streamingServer }: Props) => {
     const { t } = useTranslation();
@@ -64,9 +67,8 @@ const Help = ({ streamingServer }: Props) => {
                 </Row>
             </Group>
             <Group title={t('SETTINGS_GROUP_LEGAL')}>
-                <Row label={t('KK_NOT_AFFILIATED')} />
                 <LinkRow label={`${t('SETTINGS_SOURCE_CODE')} · GPL-2.0`} href={SOURCE_CODE} />
-                <LinkRow label={'stremio-web © 2017-2026 Smart code 203358507 · GPL-2.0'} href={'https://github.com/Stremio/stremio-web'} />
+                <LinkRow label={t('KK_CREDITS')} href={CREDITS} />
                 <LinkRow label={'Big Buck Bunny © 2008 Blender Foundation · CC BY 3.0'} href={'https://peach.blender.org/about/'} />
             </Group>
         </React.Fragment>

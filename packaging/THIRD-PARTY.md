@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | stream-server (changed, in `server/`) | MIT | https://github.com/perpetus/stream-server |
 | stremio-core (changed, in `core/`) | MIT | https://github.com/Stremio/stremio-core |
-| stremio-web (changed, in `web/`) | GPL-2.0 | https://github.com/Stremio/stremio-web |
+| stremio-web (changed, in `web/`) | GPL-2.0, © 2017-2026 Smart code 203358507 (`web/LICENSE.md`) | https://github.com/Stremio/stremio-web |
 | Rust libraries: rcgen, argon2, time, rand and others, in `server/Cargo.lock` | MIT or Apache-2.0 | https://crates.io |
 | stremio-video (changed by `web/patches/`) | MIT | https://github.com/Stremio/stremio-video |
 | brand glyphs of stremio-icons (IMDb, Trakt, VLC, HDR) | MIT | https://github.com/Stremio/stremio-icons |

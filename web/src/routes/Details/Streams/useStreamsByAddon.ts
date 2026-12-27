@@ -1,6 +1,8 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import { useMemo } from 'react';
+import { addonText } from 'stremio/common/appName';
 import useModelState from 'stremio/common/useModelState';
 
 type StreamGroup = {
@@ -31,7 +33,7 @@ const useStreamsByAddon = (streams: MetaDetails['streams']): StreamsByAddon => {
             if (content.type === 'Loading') {
                 loadingCount++;
             } else if (content.type === 'Ready' && content.content.length > 0) {
-                const name = titles.find(({ transportUrl }) => transportUrl === addon.transportUrl)?.title ?? addon.manifest.name;
+                const name = addonText(titles.find(({ transportUrl }) => transportUrl === addon.transportUrl)?.title ?? addon.manifest.name);
                 groups.push({ addon, name, streams: content.content });
                 total += content.content.length;
             }

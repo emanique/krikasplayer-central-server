@@ -7,7 +7,7 @@ const EN = {
     KK_THEME_DESC: 'Same themes as the KriKas Player app. The choice follows the account.',
     KK_SLOGAN: 'Your films, from your own server',
     KK_SLOGAN_2: 'Everything the server of the house keeps, on any screen of the network.',
-    KK_ACCOUNT_LOCAL: 'The account stays on this server. It is not a Stremio account.',
+    KK_ACCOUNT_LOCAL: 'The account stays on this server.',
     KK_HAVE_ACCOUNT: 'I already have an account',
     KK_NEW_ACCOUNT: 'Create an account',
     KK_PASSWORD_SHORT: 'The password needs at least 6 characters.',
@@ -27,7 +27,7 @@ const EN = {
     KK_DELETE_DESC: 'Deletes the account, its profiles and their library from this server. It cannot be undone.',
     KK_IMPORT_LEAD: 'Sign in with the other account of this server.',
     KK_TRUST_SERVER: 'Secure connection to this server',
-    KK_NOT_AFFILIATED: 'KriKas Player is compatible with Stremio add-ons. It is not affiliated with Stremio nor supported by it.'
+    KK_CREDITS: 'Licences and credits'
 };
 
 const PT = {
@@ -36,7 +36,7 @@ const PT = {
     KK_THEME_DESC: 'Os mesmos temas da app KriKas Player. A escolha acompanha a conta.',
     KK_SLOGAN: 'Os teus filmes, a partir do teu servidor',
     KK_SLOGAN_2: 'Tudo o que o servidor da casa guarda, em qualquer ecrã da rede.',
-    KK_ACCOUNT_LOCAL: 'A conta fica neste servidor. Não é uma conta Stremio.',
+    KK_ACCOUNT_LOCAL: 'A conta fica neste servidor.',
     KK_HAVE_ACCOUNT: 'Já tenho conta',
     KK_NEW_ACCOUNT: 'Criar conta',
     KK_PASSWORD_SHORT: 'A palavra-passe precisa de pelo menos 6 caracteres.',
@@ -56,7 +56,7 @@ const PT = {
     KK_DELETE_DESC: 'Apaga deste servidor a conta, os perfis e a biblioteca deles. Não se pode desfazer.',
     KK_IMPORT_LEAD: 'Entra com a outra conta deste servidor.',
     KK_TRUST_SERVER: 'Ligação segura a este servidor',
-    KK_NOT_AFFILIATED: 'O KriKas Player é compatível com os addons do Stremio. Não é afiliado do Stremio nem tem o apoio dele.'
+    KK_CREDITS: 'Licenças e créditos'
 };
 
 module.exports = {

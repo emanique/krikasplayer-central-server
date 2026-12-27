@@ -1,7 +1,9 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const { useCallback } = require('react');
 const { useTranslation } = require('react-i18next');
+const { addonText } = require('./appName');
 
 const useTranslate = () => {
     const { t } = useTranslation();
@@ -18,11 +20,11 @@ const useTranslate = () => {
     }, [t]);
 
     const catalogTitle = useCallback(({ addon, id, name, type, title } = {}, withType = true) => {
-        if (title) return title;
+        if (title) return addonText(title);
 
         if (addon && id && name) {
             const partialKey = `${addon.manifest.id.split('.').join('_')}_${id}`;
-            const translatedName = stringWithPrefix(partialKey, 'CATALOG_', name);
+            const translatedName = stringWithPrefix(partialKey, 'CATALOG_', addonText(name));
 
             if (type && withType) {
                 const translatedType = stringWithPrefix(type, 'TYPE_');

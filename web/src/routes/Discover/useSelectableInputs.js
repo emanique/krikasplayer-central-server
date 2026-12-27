@@ -1,7 +1,9 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const { useNavigate } = require('react-router');
+const { addonText } = require('stremio/common/appName');
 const { useTranslate } = require('stremio/common');
 const { default: toPath } = require('stremio-router/toPath');
 
@@ -33,8 +35,8 @@ const mapSelectableInputs = (discover, t, navigate) => {
             .map(({ id, name, addon, deepLinks }) => ({
                 value: deepLinks.discover,
                 label: t.catalogTitle({ addon, id, name }),
-                description: addon.manifest.name,
-                title: `${name} (${addon.manifest.name})`
+                description: addonText(addon.manifest.name),
+                title: `${name} (${addonText(addon.manifest.name)})`
             })),
         value: selectedCatalog ?
             selectedCatalog.deepLinks.discover

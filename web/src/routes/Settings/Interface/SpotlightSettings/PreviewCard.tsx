@@ -1,10 +1,12 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import Button from 'stremio/components/Button';
 import Image from 'stremio/components/Image';
+import { addonText } from 'stremio/common/appName';
 import useTranslate from 'stremio/common/useTranslate';
 import styles from './PreviewCard.less';
 
@@ -24,7 +26,7 @@ const PreviewCard = ({ className, empty, picks, preview, expanded, tabIndex, onC
     const { t } = useTranslation();
     const { catalogTitle } = useTranslate();
     const titles = picks.map((pick) => catalogTitle(pick) ?? pick.name).join(', ');
-    const addonName = picks.length === 1 ? picks[0].addon.manifest.name : null;
+    const addonName = picks.length === 1 ? addonText(picks[0].addon.manifest.name) : null;
     const loaded = picks.length > 0 && picks.every(({ content }) => content !== null && content.type !== 'Loading');
 
     return (
