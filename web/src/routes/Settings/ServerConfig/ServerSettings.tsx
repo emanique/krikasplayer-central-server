@@ -24,7 +24,7 @@ const SECTIONS: { title: string, fields: Field[] }[] = [
         fields: [
             { key: 'cacheSize', label: 'Tamanho da cache', description: 'Espaço máximo em disco para os filmes descarregados. Acima disto, apaga os mais antigos (nunca os fixados). 0 = sem cache.', kind: 'number', unit: 'GB' },
             { key: 'proxyStreamsEnabled', label: 'Proxy de streams', description: 'Os links HTTP dos addons passam pelo servidor. Necessário para o web player tocar tudo.', kind: 'bool' },
-            { key: 'transcodeProfile', label: 'Perfil de transcodificação', description: 'Hardware que converte o vídeo para HLS quando o cliente não suporta o formato. VAAPI = GPU Intel do servidor.', kind: 'select' },
+            { key: 'transcodeProfile', label: 'Perfil de transcodificação', description: 'Hardware que converte o vídeo para HLS quando o cliente não suporta o formato. Automático escolhe a melhor. Em Windows: QSV (Intel), NVENC (NVIDIA) ou AMF (AMD). Em Linux: VAAPI (Intel e AMD) ou NVENC (NVIDIA).', kind: 'select' },
             { key: 'seedingEnabled', label: 'Partilhar (seeding)', description: 'Envia aos outros peers as partes já descarregadas. Desligado poupa upload.', kind: 'bool' },
             { key: 'centralSubsAuto', label: 'Central Subtitle automático', description: 'Quando um filme acaba de descarregar, o servidor faz a legenda em português a partir do áudio (Whisper + tradução local). Leva cerca de 25 min por filme. Desligado: só quando pede no Cache Config.', kind: 'bool' },
         ],
