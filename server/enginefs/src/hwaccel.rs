@@ -376,10 +376,10 @@ mod tests {
     }
 }
 
-/// Render nodes that can encode through VAAPI, in the order to try them. `STREMIO_VAAPI_DEVICE`
+/// Render nodes that can encode through VAAPI, in the order to try them. `KRIKAS_VAAPI_DEVICE`
 /// names one for machines with several GPUs. NVIDIA nodes are left out: they use NVENC.
 pub fn vaapi_devices() -> Vec<String> {
-    if let Some(device) = std::env::var("STREMIO_VAAPI_DEVICE").ok().filter(|d| !d.is_empty()) {
+    if let Some(device) = ["KRIKAS_VAAPI_DEVICE", "STREMIO_VAAPI_DEVICE"].iter().find_map(|name| std::env::var(name).ok()).filter(|d| !d.is_empty()) {
         return vec![device];
     }
     let mut nodes: Vec<String> = std::fs::read_dir("/dev/dri")

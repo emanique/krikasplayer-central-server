@@ -1,6 +1,6 @@
 use core::fmt;
 
-use crate::constants::{API_URL, LINK_API_URL};
+use crate::constants::api_url;
 use crate::types::addon::Descriptor;
 use crate::types::content_settings::CatalogWeights;
 use crate::types::library::LibraryItem;
@@ -297,7 +297,7 @@ pub struct SaveCatalogWeightsRequest {
 
 impl FetchRequestParams<APIRequest> for APIRequest {
     fn endpoint(&self) -> Url {
-        API_URL.to_owned()
+        api_url()
     }
     fn method(&self) -> Method {
         Method::POST
@@ -442,7 +442,7 @@ impl FetchRequestParams<()> for LinkRequest {
     const VERSION: &'static str = "v2";
 
     fn endpoint(&self) -> Url {
-        LINK_API_URL.to_owned()
+        api_url()
     }
     fn method(&self) -> Method {
         Method::GET
@@ -470,7 +470,7 @@ pub struct DatastoreRequest {
 
 impl FetchRequestParams<DatastoreRequest> for DatastoreRequest {
     fn endpoint(&self) -> Url {
-        API_URL.to_owned()
+        api_url()
     }
     fn method(&self) -> Method {
         Method::POST

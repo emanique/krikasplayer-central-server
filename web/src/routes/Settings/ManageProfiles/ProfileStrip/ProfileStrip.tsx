@@ -1,11 +1,12 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useCallback } from 'react';
 import classNames from 'classnames';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Button, SupporterBadge } from 'stremio/components';
+import { Button } from 'stremio/components';
 import ProfileCard from './ProfileCard';
 import styles from './ProfileStrip.less';
 
@@ -58,9 +59,7 @@ const ProfileStrip = ({ profiles, selected, canAdd, addLocked, addLabel, onPick 
                             <Icon className={styles['icon']} name={'add'} />
                         </div>
                         <div className={styles['name']}>{addLabel ?? t('USER_PROFILES_ADD_PROFILE')}</div>
-                        <div className={styles['role']}>
-                            {addLocked ? <SupporterBadge size={'icon-only'} /> : null}
-                        </div>
+                        <div className={styles['role']} />
                     </Button>
             }
         </nav>

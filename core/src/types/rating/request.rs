@@ -2,7 +2,7 @@ use http::Request;
 use serde::Serialize;
 
 use crate::{
-    constants::USER_LIKES_API_URL,
+    constants::api_url,
     types::{
         profile::AuthKey,
         rating::Rating,
@@ -20,7 +20,7 @@ pub struct RatingGetStatusRequest {
 
 impl From<RatingGetStatusRequest> for Request<()> {
     fn from(val: RatingGetStatusRequest) -> Self {
-        let endpoint = USER_LIKES_API_URL
+        let endpoint = api_url()
             .join(&format!(
                 "api/get_status?authToken={}&mediaId={}&mediaType={}",
                 val.auth_key, val.meta_item_id, val.meta_item_type
@@ -54,7 +54,7 @@ pub struct RatingSendRequest {
 
 impl From<RatingSendRequest> for Request<RatingSendRequestBody> {
     fn from(val: RatingSendRequest) -> Self {
-        let endpoint = USER_LIKES_API_URL
+        let endpoint = api_url()
             .join("api/send")
             .expect("url builder failed");
 

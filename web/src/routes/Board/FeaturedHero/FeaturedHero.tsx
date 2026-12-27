@@ -75,7 +75,7 @@ const FeaturedHero = ({ className, items }: Props) => {
                                 <Image className={styles['image']} src={item.background ?? item.poster ?? undefined} alt={''} renderFallback={renderNothing} />
                                 <div className={styles['scrim']} />
                                 <div className={styles['content']}>
-                                    <div className={styles['pill']}>{t('KRIKAS_FEATURED')}</div>
+                                    <div className={styles['pill']}>{t('KK_FEATURED')}</div>
                                     <div className={styles['title']}>{item.name}</div>
                                     <div className={styles['facts']}>{getFacts(item)}</div>
                                     <div className={styles['play']}><Icon className={styles['play-icon']} name={'play'} /></div>

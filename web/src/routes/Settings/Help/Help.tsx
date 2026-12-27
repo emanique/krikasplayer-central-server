@@ -12,7 +12,8 @@ type Props = {
 };
 
 // GPL: the source is the one of this version, in our repository.
-const SOURCE_CODE = `https://github.com/emanique/krikasplayer-central-server/tree/${/^v\d/.test(process.env.COMMIT_HASH ?? '') ? process.env.COMMIT_HASH : 'main'}`;
+const REPOSITORY = 'https://github.com/emanique/krikasplayer-central-server';
+const SOURCE_CODE = `${REPOSITORY}/tree/${/^v\d/.test(process.env.COMMIT_HASH ?? '') ? process.env.COMMIT_HASH : 'main'}`;
 
 const Help = ({ streamingServer }: Props) => {
     const { t } = useTranslation();
@@ -44,11 +45,12 @@ const Help = ({ streamingServer }: Props) => {
     return (
         <React.Fragment>
             <Group title={t('SETTINGS_GROUP_HELP')}>
-                <LinkRow label={t('SETTINGS_SUPPORT')} href={'https://github.com/emanique/krikasplayer-central-server/issues'} />
+                <LinkRow label={t('SETTINGS_SUPPORT')} href={`${REPOSITORY}/issues`} />
+                <LinkRow label={t('KK_TRUST_SERVER')} href={'/https'} />
             </Group>
             <Group title={t('ABOUT_STREMIO')}>
                 <Row rowId={'appName'} label={'KriKas Player'} variant={'thin'}>
-                    <div className={styles['value']}>{t('KRIKAS_COMPATIBLE')}</div>
+                    <div className={styles['value']}>KriKas</div>
                 </Row>
                 {
                     versions.map(({ id, label, value, display }) => (
@@ -62,10 +64,9 @@ const Help = ({ streamingServer }: Props) => {
                 </Row>
             </Group>
             <Group title={t('SETTINGS_GROUP_LEGAL')}>
-                <LinkRow label={`${t('TERMS_OF_SERVICE')} (Stremio)`} href={'https://www.stremio.com/tos'} />
-                <LinkRow label={`${t('PRIVACY_POLICY')} (Stremio)`} href={'https://www.stremio.com/privacy'} />
-                <LinkRow label={t('SETTINGS_SOURCE_CODE')} href={SOURCE_CODE} />
-                <LinkRow label={t('KRIKAS_BASED_ON')} href={'https://github.com/Stremio/stremio-web'} />
+                <Row label={t('KK_NOT_AFFILIATED')} />
+                <LinkRow label={`${t('SETTINGS_SOURCE_CODE')} · GPL-2.0`} href={SOURCE_CODE} />
+                <LinkRow label={'stremio-web © 2017-2026 Smart code 203358507 · GPL-2.0'} href={'https://github.com/Stremio/stremio-web'} />
                 <LinkRow label={'Big Buck Bunny © 2008 Blender Foundation · CC BY 3.0'} href={'https://peach.blender.org/about/'} />
             </Group>
         </React.Fragment>

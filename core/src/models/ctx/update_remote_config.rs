@@ -5,7 +5,7 @@ use serde::Deserialize;
 
 use crate::{
     constants::{
-        API_URL, REMOTE_CONFIG_DEFAULT_REFRESH_SECONDS, REMOTE_CONFIG_EVENTS_BATCH_SIZE,
+        api_url, REMOTE_CONFIG_DEFAULT_REFRESH_SECONDS, REMOTE_CONFIG_EVENTS_BATCH_SIZE,
         REMOTE_CONFIG_GEO_MAX_AGE, REMOTE_CONFIG_MAX_REFRESH_SECONDS,
         REMOTE_CONFIG_MIN_REFRESH_SECONDS, REMOTE_CONFIG_RETRY_INTERVAL, REMOTE_CONFIG_STORAGE_KEY,
     },
@@ -386,7 +386,8 @@ fn flush_events<E: Env + 'static>(
 }
 
 fn fetch_remote_config<E: Env + 'static>(started_at: DateTime<Utc>) -> Effect {
-    let url = API_URL.join("config").expect("url builder failed");
+    let url = api_url()
+        .join("config").expect("url builder failed");
     let request = Request::get(url.as_str())
         .body(())
         .expect("request builder failed");

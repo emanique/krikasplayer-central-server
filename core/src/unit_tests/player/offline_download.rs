@@ -633,7 +633,7 @@ fn api_fetch_handler(request: Request) -> TryEnvFuture<Box<dyn Any + Send>> {
         return offline_fetch_handler(request);
     }
     let response: Box<dyn Any + Send> = match request.url.as_str() {
-        "https://api.strem.io/api/premiumPrefs/authenticateProfile" => {
+        "https://accounts.test/api/premiumPrefs/authenticateProfile" => {
             let id = if request.body.contains("profile_b") {
                 "profile_b"
             } else {
@@ -647,10 +647,10 @@ fn api_fetch_handler(request: Request) -> TryEnvFuture<Box<dyn Any + Send>> {
                 },
             }))
         }
-        "https://api.strem.io/api/datastoreMeta" => {
+        "https://accounts.test/api/datastoreMeta" => {
             Box::new(APIResult::Ok(Vec::<LibraryItemModified>::new()))
         }
-        "https://api.strem.io/api/datastorePut" => {
+        "https://accounts.test/api/datastorePut" => {
             Box::new(APIResult::Ok(SuccessResponse { success: True {} }))
         }
         _ => return offline_fetch_handler(request),
@@ -722,7 +722,7 @@ fn pushed_library_items(auth_key: &str) -> Vec<String> {
         .read()
         .unwrap()
         .iter()
-        .filter(|request| request.url == "https://api.strem.io/api/datastorePut")
+        .filter(|request| request.url == "https://accounts.test/api/datastorePut")
         .filter(|request| {
             request
                 .body

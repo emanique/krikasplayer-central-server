@@ -113,6 +113,10 @@ impl WebEnv {
             })
             .boxed_local()
     }
+    /// Address of the server that the page came from.
+    pub fn origin() -> String {
+        global().location().origin()
+    }
     pub fn get_location_hash() -> EnvFuture<'static, String> {
         get_location_hash()
             .map(|location_hash| {

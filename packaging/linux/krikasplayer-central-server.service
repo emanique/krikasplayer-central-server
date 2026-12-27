@@ -13,7 +13,7 @@ Environment=XDG_CONFIG_HOME=/var/lib/krikasplayer-central-server/config
 Environment=XDG_CACHE_HOME=/var/lib/krikasplayer-central-server/cache
 Environment=PATH=/opt/krikasplayer-central-server/tools/ffmpeg:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=STREMIO_AUTO_HTTPS=1
-# Machine-specific choices, all optional (STREMIO_VAAPI_DEVICE, CENTRAL_THREADS, STREMIO_CACHE_ROOT...).
+# Machine-specific choices, all optional (KRIKAS_VAAPI_DEVICE, CENTRAL_THREADS, STREMIO_CACHE_ROOT...).
 EnvironmentFile=-/etc/default/krikasplayer-central-server
 ExecStart=/opt/krikasplayer-central-server/server --no-tray
 Restart=on-failure

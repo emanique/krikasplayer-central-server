@@ -33,9 +33,9 @@ use crate::{
     },
 };
 
-const CONFIG_URL: &str = "https://api.strem.io/config";
-const GEO_URL: &str = "https://api.strem.io/api/getGeo";
-const EVENTS_URL: &str = "https://api.strem.io/api/configEvents";
+const CONFIG_URL: &str = "https://accounts.test/config";
+const GEO_URL: &str = "https://accounts.test/api/getGeo";
+const EVENTS_URL: &str = "https://accounts.test/api/configEvents";
 
 static GATES: Mutex<Vec<(&str, oneshot::Sender<()>)>> = Mutex::new(Vec::new());
 
@@ -882,7 +882,7 @@ fn dismissal_is_per_account_and_revision() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     set_now(now());
     *FETCH_HANDLER.write().unwrap() = Box::new(|request: Request| match request.url.as_str() {
-        "https://api.strem.io/api/logout" => {
+        "https://accounts.test/api/logout" => {
             future::ok(
                 Box::new(APIResult::Ok(SuccessResponse { success: True })) as Box<dyn Any + Send>
             )
@@ -950,7 +950,7 @@ fn profile_switch_keeps_the_account_dismissal() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     set_now(now());
     *FETCH_HANDLER.write().unwrap() = Box::new(|request: Request| match request.url.as_str() {
-        "https://api.strem.io/api/premiumPrefs/authenticateProfile" => {
+        "https://accounts.test/api/premiumPrefs/authenticateProfile" => {
             future::ok(Box::new(APIResult::Ok(AuthenticateProfileResponse {
                 auth_key: AuthKey("child_auth_key".to_owned()),
                 user: child_of("user_a", "child_1"),
@@ -1114,7 +1114,7 @@ fn notification_settings_stay_with_the_active_profile() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     set_now(now());
     *FETCH_HANDLER.write().unwrap() = Box::new(|request: Request| match request.url.as_str() {
-        "https://api.strem.io/api/premiumPrefs/authenticateProfile" => {
+        "https://accounts.test/api/premiumPrefs/authenticateProfile" => {
             let (auth_key, user) = if request.body.contains("\"child_1\"") {
                 ("child_auth_key", child_of("user_a", "child_1"))
             } else {
@@ -1126,7 +1126,7 @@ fn notification_settings_stay_with_the_active_profile() {
             })) as Box<dyn Any + Send>)
             .boxed_env()
         }
-        "https://api.strem.io/api/getUser" => {
+        "https://accounts.test/api/getUser" => {
             future::ok(Box::new(APIResult::Ok(user("user_a"))) as Box<dyn Any + Send>).boxed_env()
         }
         CONFIG_URL | GEO_URL | EVENTS_URL => handler(None, None, true)(request),

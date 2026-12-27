@@ -15,7 +15,6 @@ const { default: useLiveTvContinueWatching } = require('./useLiveTvContinueWatch
 const { default: FeaturedHero, Placeholder: FeaturedHeroPlaceholder } = require('./FeaturedHero');
 const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
-const { default: WelcomeSupportersModal } = require('stremio/components/WelcomeSupportersModal');
 const { default: RemoteNotification } = require('stremio/components/RemoteNotification');
 
 const THRESHOLD = 5;
@@ -190,7 +189,6 @@ const Board = () => {
                     :
                     null
             }
-            <WelcomeSupportersModal />
         </div>
     );
 };

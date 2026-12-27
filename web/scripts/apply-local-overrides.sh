@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stremio Nativo: put back the local changes that live outside src/.
+# KriKas Player: put back the local changes that live outside src/.
 # Runs before every build and after every pnpm install (package.json), so a reinstall of
 # the dependencies cannot bring back the official versions without anyone noticing:
 #  1. @stremio/stremio-core-web: the dist built from our core (../core)

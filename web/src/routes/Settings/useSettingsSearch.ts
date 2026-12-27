@@ -7,7 +7,6 @@ import { useDiscord, usePlatform, useShortcuts } from 'stremio/common';
 import { canConfigurePlayerLandscapeLock } from 'stremio/common/playerLandscapeOrientation';
 import { useProfiles } from 'stremio/common/useProfiles';
 import { PAGES } from './constants';
-import isTraktAuthenticated from './isTraktAuthenticated';
 import { isCacheLocationSupported } from './Streaming/useCacheLocation';
 import type { SettingsGroup } from './useSettingsPages';
 
@@ -53,7 +52,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
         const auth = profile.auth;
         const serverSettings = streamingServer.settings?.type === 'Ready' ? streamingServer.settings.content as StreamingServerSettings : null;
         const serverReady = serverSettings !== null;
-        const traktButton = isTraktAuthenticated(profile) ? t('SETTINGS_TRAKT_DISCONNECT') : t('SETTINGS_TRAKT_AUTHENTICATE');
         const spotlightRowsLabel = spotlightPicks > 1 ? t('SETTINGS_SPOTLIGHT_SHOW_ROWS') : t('SETTINGS_SPOTLIGHT_SHOW_ROW');
         const row = (page: string, rowId: string, label: string, keys = '', button = ''): Candidate => ({ terms: [`${label} ${keys} ${button}`], label, page, row: rowId });
         const canManageAddons = currentProfile?.canManageAddons === true;
@@ -99,10 +97,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ] : []),
                 row(PAGES.PLAYER, 'external', t('SETTINGS_PLAY_IN_EXTERNAL_PLAYER'), 'vlc mpv iina'),
             ],
-            [PAGES.INTEGRATIONS]: [
-                row(PAGES.INTEGRATIONS, 'trakt', t('SETTINGS_TRAKT'), 'scrobble sync', traktButton),
-                row(PAGES.INTEGRATIONS, 'calendar', t('SETTINGS_SUBSCRIBE_CALENDAR'), 'ics ical episodes', t('SETTINGS_CALENDAR_SUBSCRIBE')),
-            ],
             [PAGES.DEVICE]: [
                 row(PAGES.DEVICE, 'surround', t('SETTINGS_SURROUND_SOUND'), 'audio 5.1'),
                 ...(shell.active && shell.capabilities.audioPassthrough ? [row(PAGES.DEVICE, 'passthrough', t('SETTINGS_AUDIO_PASSTHROUGH'), 'audio spdif dolby dts truehd receiver')] : []),
@@ -136,9 +130,9 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                     { terms: [t('LOG_OUT'), 'logout', 'sign out'], label: t('LOG_OUT'), page: PAGES.ACCOUNT }
                     :
                     { terms: [`${t('LOG_IN')} / ${t('SIGN_UP')}`, 'login', 'signup'], label: `${t('LOG_IN')} / ${t('SIGN_UP')}`, page: PAGES.ACCOUNT },
-                ...(auth?.user && accountAdmin ? [row(PAGES.ACCOUNT, 'plan', premium ? t('SETTINGS_PLAN_SUPPORTERS') : t('SETTINGS_PLAN_FREE'), 'plan cancel subscription payment supporters account settings sessions billing', premium ? t('SETTINGS_MANAGE_SUBSCRIPTION') : t('SETTINGS_ACCOUNT_SETTINGS'))] : []),
                 ...(auth?.user?.email && accountAdmin ? [row(PAGES.ACCOUNT, 'password', t('PASSWORD'), 'reset login security', t('SETTINGS_CHANGE_PASSWORD'))] : []),
                 ...(auth?.user ? [row(PAGES.ACCOUNT, 'export', t('SETTINGS_DATA_EXPORT'), 'download gdpr backup', t('SETTINGS_DATA_EXPORT_BUTTON'))] : []),
+                ...(auth?.user ? [row(PAGES.ACCOUNT, 'import', t('KK_IMPORT_FILE'), 'import stremio json', t('KK_IMPORT_FILE_BUTTON'))] : []),
                 ...(auth?.user && accountAdmin ? [
                     { terms: [`${t('SETTINGS_ACCOUNT_DELETION')} ${t('SETTINGS_DELETE_ACCOUNT')} delete remove close request`], label: t('SETTINGS_DELETE_ACCOUNT'), page: PAGES.ACCOUNT, row: 'deletion' },
                 ] : []),
@@ -157,8 +151,6 @@ const useSettingsSearch = (query: string, groups: SettingsGroup[], profile: Prof
                 ...(typeof shell.state.version === 'string' ? [row(PAGES.HELP, 'vShell', t('SETTINGS_SHELL_VERSION'))] : []),
                 row(PAGES.HELP, 'copyDetails', t('SETTINGS_COPY_DETAILS')),
                 { terms: [t('SETTINGS_GROUP_LEGAL')], label: t('SETTINGS_GROUP_LEGAL'), page: PAGES.HELP },
-                { terms: [t('TERMS_OF_SERVICE')], label: t('TERMS_OF_SERVICE'), page: PAGES.HELP },
-                { terms: [t('PRIVACY_POLICY')], label: t('PRIVACY_POLICY'), page: PAGES.HELP },
                 { terms: [t('SETTINGS_SOURCE_CODE')], label: t('SETTINGS_SOURCE_CODE'), page: PAGES.HELP },
             ],
         };

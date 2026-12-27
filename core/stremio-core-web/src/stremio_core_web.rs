@@ -10,7 +10,7 @@ use wasm_bindgen::{prelude::wasm_bindgen, JsValue, UnwrapThrowExt};
 
 use stremio_core::{
     constants::{
-        CONTENT_SETTINGS_STORAGE_KEY, DISMISSED_EVENTS_STORAGE_KEY, LIBRARY_RECENT_STORAGE_KEY,
+        set_api_url, CONTENT_SETTINGS_STORAGE_KEY, DISMISSED_EVENTS_STORAGE_KEY, LIBRARY_RECENT_STORAGE_KEY,
         LIBRARY_STORAGE_KEY, NOTIFICATIONS_STORAGE_KEY, PROFILE_STORAGE_KEY,
         REMOTE_CONFIG_STORAGE_KEY, SEARCH_HISTORY_STORAGE_KEY, STREAMING_SERVER_URLS_STORAGE_KEY,
         STREAMS_STORAGE_KEY, STREAM_PRESETS_STORAGE_KEY,
@@ -104,6 +104,10 @@ pub fn start() {
 
 #[wasm_bindgen]
 pub async fn initialize_runtime(emit_to_ui: js_sys::Function) -> Result<(), JsValue> {
+    // The accounts are in the server that this player was opened from.
+    if let Ok(origin) = WebEnv::origin().parse() {
+        set_api_url(origin);
+    }
     if RUNTIME.read().expect("runtime read failed").is_some() {
         panic!("runtime initialization has already started");
     };

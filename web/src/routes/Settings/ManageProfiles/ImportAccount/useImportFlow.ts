@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -103,7 +104,6 @@ const useImportFlow = ({ profiles, canAdd, initialTarget }: Props) => {
         onPassword: setPassword,
         onContinue,
         onChange,
-        onSignedIn,
         onImport,
         onSwitch,
     };

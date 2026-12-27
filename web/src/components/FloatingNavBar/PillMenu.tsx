@@ -5,7 +5,6 @@ import React, { memo, useCallback } from 'react';
 import { default as Icon } from '@stremio/stremio-icons/react';
 import Button from 'stremio/components/Button';
 import Avatar from 'stremio/components/Avatar';
-import SupporterBadge from 'stremio/components/SupporterBadge';
 import NavMenu from 'stremio/components/NavBar/HorizontalNavBar/NavMenu';
 import useAccountMenu from 'stremio/common/useAccountMenu';
 import useInstallPrompt from 'stremio/common/useInstallPrompt';
@@ -130,17 +129,16 @@ const PillMenuDropdown = ({ onClose }: DropdownProps) => {
                 <Link to={'/downloads'} className={styles['profile-menu-item']} onClick={onClose}>
                     <Icon className={styles['profile-menu-icon']} name={'download'} />
                     <span className={styles['profile-menu-item-label']}>{t('DOWNLOADS')}</span>
-                    {profile.hasPremium && <SupporterBadge size={'icon-only'} />}
                 </Link>
             )}
             <Button className={styles['profile-menu-item']} onClick={playClipboard}>
                 <Icon className={styles['profile-menu-icon']} name={'magnet-link'} />
                 <span>{t('PLAY_URL_MAGNET_LINK')}</span>
             </Button>
-            <a href={'https://github.com/emanique/krikasplayer-central-server/issues'} target={'_blank'} rel={'noreferrer'} className={styles['profile-menu-item']} onClick={onClose}>
+            <Link to={'/settings/help'} className={styles['profile-menu-item']} onClick={onClose}>
                 <Icon className={styles['profile-menu-icon']} name={'help'} />
                 <span>{t('HELP_FEEDBACK')}</span>
-            </a>
+            </Link>
         </div>
     );
 };

@@ -12,7 +12,7 @@ fn main() {
     if target_os == "windows" {
         use chrono::Datelike;
         let now = chrono::Local::now();
-        let copyright = format!("Copyright © {} Perpetus", now.year());
+        let copyright = format!("Copyright © {} Perpetus, KriKas", now.year());
         let exe_name = format!("{}.exe", std::env::var("CARGO_PKG_NAME").unwrap());
 
         let mut res = winres::WindowsResource::new();
@@ -31,8 +31,9 @@ fn main() {
         );
         res.set(
             "FileDescription",
-            "Stream Server - Torrent Streaming Server",
+            "KriKas Player - Central Server",
         );
+        res.set("ProductName", "KriKas Player Central Server");
         res.set("LegalCopyright", &copyright);
         res.set("OriginalFilename", &exe_name);
         res.set_icon_with_id("../icons/app.ico", "MAINICON");

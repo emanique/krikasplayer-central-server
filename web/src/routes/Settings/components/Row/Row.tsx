@@ -1,9 +1,9 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useCallback, useContext, useState } from 'react';
 import classNames from 'classnames';
 import Icon from '@stremio/stremio-icons/react';
-import { SupporterBadge } from 'stremio/components';
 import SearchHitContext from '../../SearchHitContext';
 import styles from './Row.less';
 
@@ -16,11 +16,10 @@ type Props = {
     control?: 'wide' | 'scale',
     variant?: 'thin' | 'end' | 'keys',
     stackOnPhone?: boolean,
-    supporters?: boolean,
     children?: React.ReactNode,
 };
 
-const Row = ({ className, rowId, label, description, icon, control, variant, stackOnPhone, supporters, children }: Props) => {
+const Row = ({ className, rowId, label, description, icon, control, variant, stackOnPhone, children }: Props) => {
     const hit = useContext(SearchHitContext) === rowId && rowId !== undefined;
     const [focused, setFocused] = useState(false);
 
@@ -50,7 +49,6 @@ const Row = ({ className, rowId, label, description, icon, control, variant, sta
                         <div className={styles['text']}>
                             <div className={styles['label']}>
                                 {label}
-                                {supporters ? <SupporterBadge size={'icon-only'} className={styles['supporters-badge']} /> : null}
                             </div>
                             {
                                 description &&

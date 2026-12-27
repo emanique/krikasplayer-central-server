@@ -673,7 +673,7 @@ fn downloads_model_follows_the_signed_in_library() {
             "http://127.0.0.1:11470/ipc/downloader/asset?id=ep2&key=meta" => {
                 Box::new(series_meta_item())
             }
-            "https://api.strem.io/api/premiumPrefs/authenticateProfile" => {
+            "https://accounts.test/api/premiumPrefs/authenticateProfile" => {
                 Box::new(APIResult::Ok(AuthenticateProfileResponse {
                     auth_key: AuthKey("key_b".to_owned()),
                     user: User {
@@ -683,17 +683,17 @@ fn downloads_model_follows_the_signed_in_library() {
                     },
                 }))
             }
-            "https://api.strem.io/api/datastoreMeta" => {
+            "https://accounts.test/api/datastoreMeta" => {
                 Box::new(APIResult::Ok(Vec::<LibraryItemModified>::new()))
             }
-            "https://api.strem.io/api/login" => Box::new(APIResult::Ok(AuthResponse {
+            "https://accounts.test/api/login" => Box::new(APIResult::Ok(AuthResponse {
                 key: AuthKey("key_c".to_owned()),
                 user: User {
                     id: "user_c".into(),
                     ..Default::default()
                 },
             })),
-            "https://api.strem.io/api/datastoreGet" => {
+            "https://accounts.test/api/datastoreGet" => {
                 Box::new(APIResult::Ok(LibraryItemsResponse(vec![library_item(
                     "tt2",
                     "series",
@@ -1109,7 +1109,7 @@ fn downloads_follow_the_loaded_profile() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     fn fetch_handler(request: Request) -> TryEnvFuture<Box<dyn Any + Send>> {
         let response: Box<dyn Any + Send> = match request.url.as_str() {
-            "https://api.strem.io/api/premiumPrefs/authenticateProfile" => {
+            "https://accounts.test/api/premiumPrefs/authenticateProfile" => {
                 let auth = if request.body.contains("profile_b") {
                     auth("profile_b", Some("user_a"))
                 } else {
@@ -1120,20 +1120,20 @@ fn downloads_follow_the_loaded_profile() {
                     user: auth.user,
                 }))
             }
-            "https://api.strem.io/api/datastoreMeta" => {
+            "https://accounts.test/api/datastoreMeta" => {
                 Box::new(APIResult::Ok(Vec::<LibraryItemModified>::new()))
             }
-            "https://api.strem.io/api/login" => {
+            "https://accounts.test/api/login" => {
                 let auth = auth("user_c", None);
                 Box::new(APIResult::Ok(AuthResponse {
                     key: auth.key,
                     user: auth.user,
                 }))
             }
-            "https://api.strem.io/api/datastoreGet" => {
+            "https://accounts.test/api/datastoreGet" => {
                 Box::new(APIResult::Ok(LibraryItemsResponse(vec![])))
             }
-            "https://api.strem.io/api/getUser" => {
+            "https://accounts.test/api/getUser" => {
                 Box::new(APIResult::Ok(auth("user_a", None).user))
             }
             url if url.starts_with("https://") => {

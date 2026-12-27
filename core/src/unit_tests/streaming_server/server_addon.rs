@@ -257,7 +257,7 @@ fn switching_profile_keeps_the_add_ons_of_the_profile() {
             })) as Box<dyn Any + Send>)
             .boxed_env();
         }
-        if request.url == "https://api.strem.io/api/addonCollectionGet" {
+        if request.url == "https://accounts.test/api/addonCollectionGet" {
             let addons = if request.body.contains("master_key") {
                 vec![addon_fixture("https://torrentio_addon")]
             } else {
@@ -269,7 +269,7 @@ fn switching_profile_keeps_the_add_ons_of_the_profile() {
             })) as Box<dyn Any + Send>)
             .boxed_env();
         }
-        if request.url == "https://api.strem.io/api/addonCollectionSet" {
+        if request.url == "https://accounts.test/api/addonCollectionSet" {
             let body: serde_json::Value = serde_json::from_str(&request.body).unwrap();
             assert_eq!(body["authKey"], "profile_key", "the main account is not written");
             *saved.lock().unwrap() = serde_json::from_value(body["addons"].to_owned()).unwrap();
@@ -277,7 +277,7 @@ fn switching_profile_keeps_the_add_ons_of_the_profile() {
                 as Box<dyn Any + Send>)
             .boxed_env();
         }
-        if request.url.starts_with("https://api.strem.io/") {
+        if request.url.starts_with("https://accounts.test/") {
             return future::err(EnvError::Fetch("not part of this test".to_owned())).boxed_env();
         }
         // The same answers as the server of these tests, at an address other devices can use.

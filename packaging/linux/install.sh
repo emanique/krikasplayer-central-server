@@ -68,7 +68,7 @@ find_package() {
 
 install_base() {
   say "System packages"
-  apt_install ca-certificates curl xz-utils iproute2 python3 python3-venv libgtk-3-0 libgomp1 libvulkan1 libva2 libva-drm2 || die "system packages could not be installed"
+  apt_install ca-certificates curl openssl xz-utils iproute2 python3 python3-venv libgtk-3-0 libgomp1 libvulkan1 libva2 libva-drm2 || die "system packages could not be installed"
   apt_try libayatana-appindicator3-1 libxdo3
 }
 
@@ -286,12 +286,15 @@ main() {
   local ip
   ip=$(ip -4 route get 192.0.2.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)
   say "Ready: open http://${ip:-127.0.0.1}:11470 on any device of this network"
-  local address=$(dirname "$(find $DATA -name settings.json 2>/dev/null | head -1)")/https-address.txt
-  for _ in $(seq 20); do [ -s "$address" ] && break; sleep 1; done
-  if [ -s "$address" ]; then
-    echo "HTTPS (needed by TVs and other devices): $(cat "$address")"
+  local config=$DATA/config/stremio-server
+  for _ in $(seq 20); do [ -s "$config/https-address.txt" ] && break; sleep 1; done
+  if [ -s "$config/https-address.txt" ]; then
+    echo "HTTPS: $(cat "$config/https-address.txt")"
+    echo "  Each browser has to trust this server once: open http://${ip:-127.0.0.1}:11470/https on it."
+    echo "  The certificate to accept there has this SHA-256 fingerprint:"
+    echo "  $(openssl x509 -in "$config/https-ca-cert.pem" -noout -fingerprint -sha256 | sed 's/.*=//')"
   else
-    echo "HTTPS is not ready yet: the server keeps asking for the certificate and turns it on by itself."
+    warn "HTTPS did not start; http works. The reason is in: journalctl -u $SVC"
   fi
   if [ $REBOOT = 1 ]; then echo "Restart this computer once, for the NVIDIA driver to start working."; fi
 }

@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 const React = require('react');
 const PropTypes = require('prop-types');
@@ -121,7 +122,6 @@ const ServicesToaster = ({ onProfileSwitched } = {}) => {
             if (!navigator.onLine && error.type === 'Env' && BACKGROUND_SYNC_EVENTS.includes(source.event)) return;
             if (source.event === 'UserPulledFromAPI' && source.args.uid === null) return;
             if (source.event === 'LibrarySyncWithAPIPlanned' && source.args.uid === null) return;
-            if (error.type === 'Other' && error.code === 3 && source.event === 'AddonInstalled' && source.args.transport_url.startsWith('https://www.strem.io/trakt/addon')) return;
 
             const title = ['DownloadAdded', 'DownloadSeasonAdded'].includes(source.event) ?
                 t('DOWNLOADER_DOWNLOAD_FAILED')

@@ -178,7 +178,7 @@ fn toggling_notifications_for_missing_library_item_emits_not_found_error() {
 fn toggling_library_item_notifications_syncs_with_api_when_authenticated() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     *FETCH_HANDLER.write().unwrap() = Box::new(|req| {
-        if req.method == "POST" && req.url == "https://api.strem.io/api/datastorePut" {
+        if req.method == "POST" && req.url == "https://accounts.test/api/datastorePut" {
             let resp = APIResult::Ok(SuccessResponse { success: True {} });
             future::ok(Box::new(resp) as Box<dyn Any + Send>).boxed_env()
         } else {
@@ -208,7 +208,7 @@ fn toggling_library_item_notifications_syncs_with_api_when_authenticated() {
     let requests = REQUESTS.read().unwrap();
     assert_eq!(requests.len(), 1);
     assert_eq!(requests[0].method, "POST");
-    assert_eq!(requests[0].url, "https://api.strem.io/api/datastorePut");
+    assert_eq!(requests[0].url, "https://accounts.test/api/datastorePut");
     let body: Value = serde_json::from_str(&requests[0].body).unwrap();
     assert_eq!(body["authKey"], "auth_key");
     assert_eq!(body["collection"], "libraryItem");

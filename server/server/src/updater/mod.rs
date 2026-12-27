@@ -141,7 +141,7 @@ impl UpdateManager {
         app_state: &AppState,
         force: bool,
     ) -> Result<UpdateStatus, UpdateError> {
-        // Local build (Stremio Nativo): installing a GitHub release would replace this server
+        // Local build (KriKas Player): installing a GitHub release would replace this server
         // and its local changes. Updates are made by rebuilding it from the local sources.
         let _ = (app_state, force);
         if !cfg!(test) {

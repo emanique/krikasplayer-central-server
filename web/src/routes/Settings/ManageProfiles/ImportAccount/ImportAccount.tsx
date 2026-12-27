@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import classNames from 'classnames';
@@ -54,7 +55,6 @@ const ImportAccount = ({ target: initialTarget }: Props) => {
                             onEmail={flow.onEmail}
                             onPassword={flow.onPassword}
                             onChange={flow.onChange}
-                            onSignedIn={flow.onSignedIn}
                             onImport={flow.onImport}
                         />
                 }

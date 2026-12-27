@@ -7,6 +7,7 @@ $app = $PSScriptRoot
 $task = 'KriKas Player Central Server'
 $data = Join-Path $env:ProgramData 'KriKas Player Central Server'
 $url = 'http://127.0.0.1:11470'
+$authority = "$data\config\stremio-server\https-ca-cert.pem"
 $repo = 'emanique/krikasplayer-central-server'
 
 function Stop-Server {
@@ -18,9 +19,31 @@ function Stop-Server {
   Start-Sleep 1
 }
 
+# The browsers of this computer trust the certificates this server makes. Its authority is only good
+# for krikasplayer.rock and private addresses, and its key never leaves this computer.
+function Add-Trust {
+  $ca = New-Object Security.Cryptography.X509Certificates.X509Certificate2 $authority
+  Remove-Trust $ca.Thumbprint
+  Import-Certificate -FilePath $authority -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+  Set-Content "$app\https-trusted.txt" $ca.Thumbprint
+  "HTTPS authority trusted on this computer. SHA-256: $(Get-Fingerprint $ca)"
+}
+# Only what this installer added, and never $except.
+function Remove-Trust($except) {
+  if (-not (Test-Path "$app\https-trusted.txt")) { return }
+  $old = (Get-Content "$app\https-trusted.txt" -Raw).Trim()
+  if ($old -match '^[0-9A-F]{40}$' -and $old -ne $except) { Remove-Item "Cert:\LocalMachine\Root\$old" -ErrorAction SilentlyContinue }
+  if (-not $except) { Remove-Item "$app\https-trusted.txt" }
+}
+function Get-Fingerprint($certificate) {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  [BitConverter]::ToString($sha.ComputeHash($certificate.RawData)) -replace '-', ':'
+}
+
 if ($Stop) { Stop-Server; exit 0 }
 if ($Remove) {
   Stop-Server
+  Remove-Trust
   Unregister-ScheduledTask $task -Confirm:$false -ErrorAction SilentlyContinue
   Unregister-ScheduledTask "$task update" -Confirm:$false -ErrorAction SilentlyContinue
   Get-NetFirewallRule -Group $task -ErrorAction SilentlyContinue | Remove-NetFirewallRule
@@ -121,7 +144,7 @@ function Install-Server {
     -Principal (New-ScheduledTaskPrincipal -UserId 'S-1-5-19' -LogonType ServiceAccount) | Out-Null
   Get-NetFirewallRule -Group $task -ErrorAction SilentlyContinue | Remove-NetFirewallRule
   foreach ($protocol in 'TCP', 'UDP') {
-    New-NetFirewallRule -DisplayName "$task ($protocol)" -Group $task -Direction Inbound -Action Allow -Protocol $protocol -Program "$app\server.exe" -Profile Private, Domain | Out-Null
+    New-NetFirewallRule -DisplayName "KriKas Player ($protocol)" -Group $task -Direction Inbound -Action Allow -Protocol $protocol -Program "$app\server.exe" -Profile Private, Domain | Out-Null
   }
   # Does the updates asked for in the web player. Left as it is when it exists: during an update it
   # is the one running this installer.
@@ -158,7 +181,8 @@ $failed = $false
     Install-Server
     $address = "$data\config\stremio-server\https-address.txt"
     for ($n = 0; $n -lt 20 -and -not (Test-Path $address); $n++) { Start-Sleep 1 }
-    if (Test-Path $address) { "HTTPS: $(Get-Content $address)" } else { 'HTTPS: waiting for the certificate, it turns on by itself' }
+    if (Test-Path $address) { "HTTPS: $(Get-Content $address)" } else { 'HTTPS did not start; http works' }
+    if (Test-Path $authority) { try { Add-Trust } catch { "The HTTPS authority was not added to this computer: $_" } }
     'Ready'
   } catch { "FAILED: $_"; $script:failed = $true }
 } *>&1 | Out-File -Encoding utf8 $log

@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import AddonDetailsModal from './AddonDetailsModal';
 import ActionMenu from './ActionMenu';
@@ -43,7 +44,6 @@ import PinCodeModal from './PinCodeModal';
 import Avatar from './Avatar';
 import { SortableArea, SortableItem } from './SortableArea';
 import ActionsGroup from './ActionsGroup';
-import SupporterBadge from './SupporterBadge';
 
 export {
     Avatar,
@@ -91,5 +91,4 @@ export {
     PinCode,
     PinCodeModal,
     ActionsGroup,
-    SupporterBadge,
 };

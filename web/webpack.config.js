@@ -257,6 +257,7 @@ module.exports = (env, argv) => ({
                 { from: 'assets/images', to: 'images' },
                 { from: 'assets/screenshots/*.webp', to: 'screenshots/[name][ext]' },
                 { from: 'manifest.json', to: 'manifest.json' },
+                { from: 'assets/external.html', to: 'external.html' },
             ]
         }),
         new MiniCssExtractPlugin({

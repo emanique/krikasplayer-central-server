@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 @import (reference) '~stremio/common/screen-sizes.less';
 
@@ -11,8 +12,17 @@
     .password-reset-modal-content {
         width: 30rem;
 
+        .hint {
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+            color: var(--foreground-color-primary);
+            opacity: 0.8;
+            overflow-wrap: anywhere;
+        }
+
         .credentials-text-input {
             width: 100%;
+            margin-bottom: 1rem;
             padding: 1rem;
             border-radius: var(--border-radius);
             outline-offset: calc(-1 * var(--focus-outline-size));

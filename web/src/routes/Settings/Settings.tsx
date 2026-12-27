@@ -10,7 +10,6 @@ import { MainNavBars } from 'stremio/components';
 import { Page } from './components';
 import { PAGES } from './constants';
 import useSettingsPages from './useSettingsPages';
-import useTraktAuth from './useTraktAuth';
 import useAccountExport from './useAccountExport';
 import useBoardCatalogs from './Interface/SpotlightSettings/useBoardCatalogs';
 import useSettingsSearch from './useSettingsSearch';
@@ -22,7 +21,6 @@ import Results from './Results';
 import Interface from './Interface';
 import Content from './Content';
 import Player from './Player';
-import Integrations from './Integrations';
 import Device from './Device';
 import Streaming from './Streaming';
 import ServerConfig from './ServerConfig';
@@ -43,7 +41,6 @@ const Settings = () => {
     const hubLayout = useMediaQuery(`(max-width: ${screenSizes.xsmall})`);
     const { groups, pages, menuGroups } = useSettingsPages();
     const { avatarUrl } = useIdentity(profile);
-    const trakt = useTraktAuth(profile);
     const dataExport = useAccountExport();
     const [spotlightPickerOpen, openSpotlightPicker, closeSpotlightPicker] = useBinaryState(false);
     const boardCatalogs = useBoardCatalogs(spotlightPickerOpen);
@@ -211,7 +208,6 @@ const Settings = () => {
                 {page.id === PAGES.INTERFACE && <Interface profile={profile} spotlight={spotlight} />}
                 {page.id === PAGES.CONTENT && <Content profile={profile} ctx={ctx} />}
                 {page.id === PAGES.PLAYER && <Player profile={profile} />}
-                {page.id === PAGES.INTEGRATIONS && <Integrations profile={profile} trakt={trakt} />}
                 {page.id === PAGES.DEVICE && <Device profile={profile} />}
                 {page.id === PAGES.STREAMING && <Streaming profile={profile} streamingServer={streamingServer} />}
                 {page.id === PAGES.SERVER_DASHBOARD && <ServerConfig mode={'dashboard'} profile={profile} streamingServer={streamingServer} />}

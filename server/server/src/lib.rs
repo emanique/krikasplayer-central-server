@@ -55,6 +55,7 @@ mod cache_admin;
 mod central_subs;
 mod diagnostics;
 mod ffmpeg_setup;
+mod accounts;
 mod https;
 mod iptv;
 mod local_addon;
@@ -838,6 +839,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/subtitlesTracks", get(routes::subtitles::subtitles_tracks))
         .route("/device-info", get(routes::system::get_device_info))
         .route("/hwaccel-profiler", get(routes::system::hwaccel_profiler))
+        .merge(accounts::router())
+        .merge(https::router())
         .route("/get-https", get(routes::system::get_https))
         .nest("/yt", routes::youtube::router())
         .nest("/rar", routes::archive::router())
@@ -944,8 +947,6 @@ async fn root_redirect(
     if local_web_dir().join("index.html").is_file() {
         Redirect::temporary(&format!("/web/#/?streamingServerUrl={encoded_url}"))
     } else {
-        Redirect::temporary(&format!(
-            "https://web.stremio.com/#/?streamingServer={encoded_url}"
-        ))
+        Redirect::temporary("https://github.com/emanique/krikasplayer-central-server")
     }
 }

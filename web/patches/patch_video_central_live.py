@@ -99,5 +99,6 @@ edit("""                    reportSubtitleError(error, track);
                 });
         }
         function getProp(""")
+os.path.exists(p) and os.unlink(p)  # pnpm shares this file with its store
 open(p, 'w').write(s)
 print('already' if s == patched else 'ok')

@@ -1,9 +1,9 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import useEvents from 'stremio/components/EventModal/useEvents';
-import useWelcomeSupporters from 'stremio/components/WelcomeSupportersModal/useWelcomeSupporters';
 import useRemoteConfig from 'stremio/common/RemoteConfig/useRemoteConfig';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
 import { usePlatform } from 'stremio/common/Platform';
@@ -34,22 +34,20 @@ const RemoteNotification = ({ catalogs, watching }: Props) => {
     const navigate = useNavigate();
     const routeActive = useRouteActive();
     const { events } = useEvents();
-    const welcome = useWelcomeSupporters();
     const { remoteConfig, pull, notificationShown, notificationAction, dismissNotification } = useRemoteConfig();
     const [shown, setShown] = useState<Shown | null>(null);
     const [phase, setPhase] = useState<Phase>('open');
     const reportedRef = useRef<string | null>(null);
 
     const legacyModalPending = events.modal.type === 'Loading' || (events.modal.type === 'Ready' && events.modal.content !== null);
-    const premiumBlocked = welcome.shouldShow;
 
     const notification = useMemo(() => {
-        if (!routeActive || legacyModalPending || premiumBlocked) {
+        if (!routeActive || legacyModalPending) {
             return null;
         }
 
         return remoteConfig.notifications.find(({ template }) => template === PROMPT_TEMPLATE || template === SPOTLIGHT_TEMPLATE) ?? null;
-    }, [routeActive, legacyModalPending, premiumBlocked, remoteConfig.notifications]);
+    }, [routeActive, legacyModalPending, remoteConfig.notifications]);
 
     const key = notification !== null ? `${notification.id}:${notification.rev}` : null;
     const media = useMedia(notification, catalogs, watching, notification?.template === SPOTLIGHT_TEMPLATE);
@@ -91,13 +89,6 @@ const RemoteNotification = ({ catalogs, watching }: Props) => {
         }
     }, [shownKey, key, phase]);
 
-    useEffect(() => {
-        if (premiumBlocked) {
-            setShown(null);
-            setPhase('open');
-        }
-    }, [premiumBlocked]);
-
     const onCloseRequest = useCallback(() => {
         if (shown !== null && phase === 'open') {
             dismissNotification(shown.notification.id);
@@ -123,7 +114,7 @@ const RemoteNotification = ({ catalogs, watching }: Props) => {
         setPhase('open');
     }, []);
 
-    if (shown === null || premiumBlocked) {
+    if (shown === null) {
         return null;
     }
 

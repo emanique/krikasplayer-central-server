@@ -5,6 +5,7 @@
 | stream-server (changed, in `server/`) | MIT | https://github.com/perpetus/stream-server |
 | stremio-core (changed, in `core/`) | MIT | https://github.com/Stremio/stremio-core |
 | stremio-web (changed, in `web/`) | GPL-2.0 | https://github.com/Stremio/stremio-web |
+| Rust libraries: rcgen, argon2, time, rand and others, in `server/Cargo.lock` | MIT or Apache-2.0 | https://crates.io |
 | stremio-video (changed by `web/patches/`) | MIT | https://github.com/Stremio/stremio-video |
 | brand glyphs of stremio-icons (IMDb, Trakt, VLC, HDR) | MIT | https://github.com/Stremio/stremio-icons |
 | stremio-translations (texts of the web player) | MIT, as its package.json says | https://github.com/Stremio/stremio-translations |
@@ -25,5 +26,5 @@ The complete source of the web player and of every change is in this repository.
 The web player (GPL-2.0) and the server are separate programs that talk over HTTP.
 
 The KriKas Player name, the crab logo and the pictures of the web player were made for this project.
-"Stremio" is only used to say what it is compatible with and to name the official service.
+"Stremio" is only used to say what it is compatible with.
 This project is not affiliated with or endorsed by Stremio.

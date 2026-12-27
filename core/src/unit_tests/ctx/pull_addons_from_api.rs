@@ -95,11 +95,11 @@ fn pull_future(effects: Effects) -> EnvFuture<'static, Msg> {
 fn mock_addons_api(pull: fn() -> Result<CollectionResponse, EnvError>) {
     *FETCH_HANDLER.write().unwrap() =
         Box::new(move |request: Request| match request.url.as_str() {
-            "https://api.strem.io/api/addonCollectionGet" => future::ready(
+            "https://accounts.test/api/addonCollectionGet" => future::ready(
                 pull().map(|response| Box::new(APIResult::Ok(response)) as Box<dyn Any + Send>),
             )
             .boxed_env(),
-            "https://api.strem.io/api/addonCollectionSet" => {
+            "https://accounts.test/api/addonCollectionSet" => {
                 future::ok(Box::new(APIResult::Ok(SuccessResponse { success: True }))
                     as Box<dyn Any + Send>)
                 .boxed_env()
@@ -236,7 +236,7 @@ fn actionctx_pulladdonsfromapi_with_user() {
         match request {
             Request {
                 url, method, body, ..
-            } if url == "https://api.strem.io/api/addonCollectionGet"
+            } if url == "https://accounts.test/api/addonCollectionGet"
                 && method == "POST"
                 && body == "{\"type\":\"AddonCollectionGet\",\"authKey\":\"auth_key\",\"update\":true}" =>
             {
@@ -293,7 +293,7 @@ fn actionctx_pulladdonsfromapi_with_user() {
     );
     assert_eq!(
         REQUESTS.read().unwrap().first().unwrap().url,
-        "https://api.strem.io/api/addonCollectionGet".to_owned(),
+        "https://accounts.test/api/addonCollectionGet".to_owned(),
         "addonCollectionGet request has been sent"
     );
 }
@@ -302,7 +302,7 @@ fn actionctx_pulladdonsfromapi_with_user() {
 fn delayed_pull_does_not_override_a_local_install() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     *FETCH_HANDLER.write().unwrap() = Box::new(|request: Request| match request.url.as_str() {
-        "https://api.strem.io/api/addonCollectionGet" => future::lazy(|_| {
+        "https://accounts.test/api/addonCollectionGet" => future::lazy(|_| {
             let result: Result<Box<dyn Any + Send>, EnvError> =
                 Ok(Box::new(APIResult::Ok(CollectionResponse {
                     addons: vec![],
@@ -311,7 +311,7 @@ fn delayed_pull_does_not_override_a_local_install() {
             result
         })
         .boxed_env(),
-        "https://api.strem.io/api/addonCollectionSet" => {
+        "https://accounts.test/api/addonCollectionSet" => {
             let result: Result<Box<dyn Any + Send>, EnvError> =
                 Ok(Box::new(APIResult::Ok(SuccessResponse { success: True })));
             future::ready(result).boxed_env()
@@ -360,7 +360,7 @@ fn delayed_pull_does_not_restore_an_addon_uninstalled_while_it_was_in_flight() {
     let pulled_addons = vec![addon.to_owned()];
     *FETCH_HANDLER.write().unwrap() =
         Box::new(move |request: Request| match request.url.as_str() {
-            "https://api.strem.io/api/addonCollectionGet" => {
+            "https://accounts.test/api/addonCollectionGet" => {
                 let addons = pulled_addons.clone();
                 future::lazy(move |_| {
                     let result: Result<Box<dyn Any + Send>, EnvError> =
@@ -372,7 +372,7 @@ fn delayed_pull_does_not_restore_an_addon_uninstalled_while_it_was_in_flight() {
                 })
                 .boxed_env()
             }
-            "https://api.strem.io/api/addonCollectionSet" => {
+            "https://accounts.test/api/addonCollectionSet" => {
                 let result: Result<Box<dyn Any + Send>, EnvError> =
                     Ok(Box::new(APIResult::Ok(SuccessResponse { success: True })));
                 future::ready(result).boxed_env()
@@ -419,12 +419,12 @@ fn delayed_pull_does_not_restore_an_addon_uninstalled_while_it_was_in_flight() {
 fn delayed_pull_failure_does_not_lock_addons_after_a_local_install() {
     let _env_mutex = TestEnv::reset().expect("Should have exclusive lock to TestEnv");
     *FETCH_HANDLER.write().unwrap() = Box::new(|request: Request| match request.url.as_str() {
-        "https://api.strem.io/api/addonCollectionGet" => {
+        "https://accounts.test/api/addonCollectionGet" => {
             let result: Result<Box<dyn Any + Send>, EnvError> =
                 Err(EnvError::Fetch("offline".to_owned()));
             future::lazy(move |_| result).boxed_env()
         }
-        "https://api.strem.io/api/addonCollectionSet" => {
+        "https://accounts.test/api/addonCollectionSet" => {
             let result: Result<Box<dyn Any + Send>, EnvError> =
                 Ok(Box::new(APIResult::Ok(SuccessResponse { success: True })));
             future::ready(result).boxed_env()
@@ -474,7 +474,7 @@ fn older_pull_does_not_override_a_newer_pull() {
     let newer_for_response = newer_addon.clone();
     *FETCH_HANDLER.write().unwrap() =
         Box::new(move |request: Request| match request.url.as_str() {
-            "https://api.strem.io/api/addonCollectionGet" => {
+            "https://accounts.test/api/addonCollectionGet" => {
                 let addons = if calls.fetch_add(1, Ordering::SeqCst) == 0 {
                     vec![older_for_response.clone()]
                 } else {
@@ -581,7 +581,7 @@ fn actionctx_pulladdonsfromapi_deduplicates_addons() {
         match request {
             Request {
                 url, method, body, ..
-            } if url == "https://api.strem.io/api/addonCollectionGet"
+            } if url == "https://accounts.test/api/addonCollectionGet"
                 && method == "POST"
                 && body == "{\"type\":\"AddonCollectionGet\",\"authKey\":\"auth_key\",\"update\":true}" =>
             {

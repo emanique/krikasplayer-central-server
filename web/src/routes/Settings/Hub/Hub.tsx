@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,6 @@ import { useProfiles } from 'stremio/common/useProfiles';
 import { SearchField } from '../components';
 import { PAGES } from '../constants';
 import AccountRow from '../AccountRow';
-import isTraktAuthenticated from '../isTraktAuthenticated';
 import type { SettingsGroup } from '../useSettingsPages';
 import styles from './Hub.less';
 
@@ -68,7 +68,6 @@ const Hub = ({ groups, profile, streamingServer, query, results, onQueryChange, 
             [PAGES.INTERFACE]: interfaceLanguage?.name ?? settings.interfaceLanguage,
             [PAGES.CONTENT]: contentSummary(),
             [PAGES.PLAYER]: t('SETTINGS_SUMMARY_SUBTITLES', { language: subtitlesLanguage }),
-            [PAGES.INTEGRATIONS]: isTraktAuthenticated(profile) ? t('SETTINGS_SUMMARY_TRAKT_CONNECTED') : t('SETTINGS_SUMMARY_INTEGRATIONS'),
             [PAGES.DEVICE]: deviceSummary(),
             [PAGES.STREAMING]: streamingSummary(),
             [PAGES.PROFILES]: t('SETTINGS_SUMMARY_PROFILES', { count: userProfiles?.length ?? 0 }),

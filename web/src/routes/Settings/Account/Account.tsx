@@ -1,13 +1,17 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCore } from 'stremio/core';
 import { useProfiles } from 'stremio/common/useProfiles';
-import { Avatar, SupporterBadge } from 'stremio/components';
+import { Avatar } from 'stremio/components';
 import { Group, Row, RowButton } from '../components';
 import useIdentity from '../useIdentity';
 import useInstalled from '../useInstalled';
+import PasswordRow from './PasswordRow';
+import DeletionRow from './DeletionRow';
+import ImportRow from './ImportRow';
 import styles from './Account.less';
 
 type Props = {
@@ -17,8 +21,6 @@ type Props = {
         start: () => void,
     },
 };
-
-export const ACCOUNT_SETTINGS_URL ='https://www.stremio.com/acc-settings';
 
 const Account = ({ profile, dataExport }: Props) => {
     const { t } = useTranslation();
@@ -55,10 +57,6 @@ const Account = ({ profile, dataExport }: Props) => {
                 <div className={styles['identity']}>
                     <Avatar className={styles['avatar']} src={avatarUrl} />
                     <div className={styles['text']}>
-                        {
-                            profile.hasPremium &&
-                                <SupporterBadge />
-                        }
                         <div className={styles['name']} title={name}>
                             {name}
                         </div>
@@ -83,29 +81,8 @@ const Account = ({ profile, dataExport }: Props) => {
             </Group>
             {
                 profile?.auth?.user && admin &&
-                    <Group title={t('SETTINGS_GROUP_PLAN_SECURITY')}>
-                        <Row
-                            rowId={'plan'}
-                            label={profile.hasPremium ? t('SETTINGS_PLAN_SUPPORTERS') : t('SETTINGS_PLAN_FREE')}
-                            description={profile.hasPremium ? t('SETTINGS_PLAN_SUPPORTERS_DESC') : t('SETTINGS_PLAN_FREE_DESC')}
-                            stackOnPhone={true}
-                        >
-                            <RowButton
-                                label={profile.hasPremium ? t('SETTINGS_MANAGE_SUBSCRIPTION') : t('SETTINGS_ACCOUNT_SETTINGS')}
-                                href={ACCOUNT_SETTINGS_URL}
-                                external={true}
-                            />
-                        </Row>
-                        {
-                            profile.auth.user.email &&
-                                <Row rowId={'password'} label={t('PASSWORD')} description={t('SETTINGS_PASSWORD_DESC')} stackOnPhone={true}>
-                                    <RowButton
-                                        label={t('SETTINGS_CHANGE_PASSWORD')}
-                                        href={`https://www.strem.io/reset-password/${profile.auth.user.email}`}
-                                        external={true}
-                                    />
-                                </Row>
-                        }
+                    <Group title={t('PASSWORD')}>
+                        <PasswordRow authKey={profile.auth.key} />
                     </Group>
             }
             {
@@ -119,24 +96,13 @@ const Account = ({ profile, dataExport }: Props) => {
                         >
                             <RowButton label={t('SETTINGS_DATA_EXPORT_BUTTON')} disabled={dataExport.loading} onClick={dataExport.start} />
                         </Row>
+                        <ImportRow authKey={profile.auth.key} />
                     </Group>
             }
             {
                 profile?.auth?.user && admin &&
                     <Group className={styles['danger']}>
-                        <Row
-                            rowId={'deletion'}
-                            label={t('SETTINGS_ACCOUNT_DELETION')}
-                            description={profile.hasPremium ? t('SETTINGS_ACCOUNT_DELETION_SUPPORTERS_DESC') : t('SETTINGS_ACCOUNT_DELETION_DESC')}
-                            stackOnPhone={true}
-                        >
-                            <RowButton
-                                variant={'danger'}
-                                label={t('SETTINGS_DELETE_ACCOUNT')}
-                                href={ACCOUNT_SETTINGS_URL}
-                                external={true}
-                            />
-                        </Row>
+                        <DeletionRow authKey={profile.auth.key} onDeleted={onLogout} />
                     </Group>
             }
         </React.Fragment>

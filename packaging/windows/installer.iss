@@ -2,6 +2,7 @@
 [Setup]
 AppId={{1F972758-DB65-4830-A4CD-142FC52E3372}
 AppName=KriKas Player Central Server
+AppPublisher=KriKas
 AppVersion={#Version}
 DefaultDirName={autopf}\KriKas Player Central Server
 DisableProgramGroupPage=yes

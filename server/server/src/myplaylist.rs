@@ -508,7 +508,7 @@ pub(crate) fn request_base(headers: &axum::http::HeaderMap, uri: &axum::http::Ur
         .or_else(|| uri.authority().map(|a| a.as_str()))
         .unwrap_or("127.0.0.1:11470")
         .to_string();
-    let https = host.ends_with(":12470") || host.contains(".stremio.rocks");
+    let https = host.ends_with(":12470");
     format!("{}://{}", if https { "https" } else { "http" }, host)
 }
 

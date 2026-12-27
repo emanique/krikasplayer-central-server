@@ -3,7 +3,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import SupporterBadge from 'stremio/components/SupporterBadge';
 import PlayButton from 'stremio/routes/Details/Actions/PlayButton';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import useOnline from 'stremio/common/useOnline';
@@ -14,7 +13,7 @@ import Tile from './Tile';
 import useFlight from './useFlight';
 import styles from './Showcase.less';
 
-type Variant = 'web' | 'supporter' | 'empty';
+type Variant = 'web' | 'empty';
 
 type Props = {
     variant: Variant,
@@ -27,12 +26,7 @@ const CONTENT = {
     web: {
         title: 'DOWNLOADER_NOT_AVAILABLE_ON_WEB',
         body: 'WELCOME_DOWNLOADS_BODY',
-        button: { label: 'DOWNLOADS_GET_DESKTOP_APP', href: 'https://github.com/emanique/stremio-native-app-windows/releases/latest', icon: null },
-    },
-    supporter: {
-        title: 'WELCOME_DOWNLOADS_TITLE',
-        body: 'DOWNLOADS_SUPPORTER_BODY',
-        button: { label: 'WEBSITE_PROMOTION_VIEW_PLANS', href: 'https://www.stremio.com/plans', icon: null },
+        button: { label: 'DOWNLOADS_GET_DESKTOP_APP', href: 'https://github.com/emanique', icon: null },
     },
     empty: {
         title: 'WELCOME_DOWNLOADS_TITLE',
@@ -73,7 +67,6 @@ const Showcase = ({ variant, band = false }: Props) => {
                 }
                 <Title className={styles['title']}>
                     {t(title)}
-                    {variant === 'supporter' ? <SupporterBadge /> : null}
                 </Title>
                 <p className={styles['body']}>{t(demo ? body : 'DOWNLOADS_EMPTY_BODY')}</p>
                 {canDownload && demo ? <p className={styles['hint']}>{t('DOWNLOADS_EMPTY_BODY')}</p> : null}

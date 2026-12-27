@@ -3,7 +3,6 @@
 
 import { useMemo } from 'react';
 import { useProfiles } from './useProfiles';
-import useProfile from './useProfile';
 
 const GRAVATAR_BASE_URL = 'https://gravatar.com/avatar';
 const GRAVATAR_HASH_PATTERN = /^[0-9a-f]{64}$/;
@@ -56,8 +55,6 @@ type Result = {
 };
 
 export const useAvatar = ({ profileAvatar, profileGravatar, userAvatar, anonymous = false }: Props): Result => {
-    const { hasPremium } = useProfile();
-
     return useMemo(() => {
         if (anonymous) {
             return {
@@ -68,14 +65,8 @@ export const useAvatar = ({ profileAvatar, profileGravatar, userAvatar, anonymou
         const profileAvatarUrl = getAvatarUrl(profileAvatar);
         const validatedGravatarUrl = getGravatarUrl(getGravatarHashFromUrl(profileGravatar ?? undefined));
         if (validatedGravatarUrl) {
-            const gravatarUrl = new URL(validatedGravatarUrl);
-            // Gravatar can only fall back to a public address, which our own pictures are not.
-            if (!profileAvatarUrl && userAvatar) {
-                gravatarUrl.searchParams.set('d', userAvatar);
-            }
-
             return {
-                avatarUrl: gravatarUrl.toString(),
+                avatarUrl: validatedGravatarUrl,
             };
         }
 
@@ -94,9 +85,9 @@ export const useAvatar = ({ profileAvatar, profileGravatar, userAvatar, anonymou
         }
 
         return {
-            avatarUrl: hasPremium ? require('/assets/images/avatar_fallback.png') : require('/assets/images/default_avatar.png'),
+            avatarUrl: require('/assets/images/default_avatar.png'),
         };
-    }, [profileAvatar, profileGravatar, userAvatar, anonymous, hasPremium]);
+    }, [profileAvatar, profileGravatar, userAvatar, anonymous]);
 };
 
 export const useCurrentProfileAvatar = (): Result => {

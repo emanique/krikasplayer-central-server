@@ -513,24 +513,6 @@ async fn handle_delete(State(state): State<AppState>, Path(hash): Path<String>) 
     Json(json!({ "infoHash": hash, "deleted": true })).into_response()
 }
 
-/// The domain of the wildcard certificate in use ("*.abc.stremio.rocks" gives "abc.stremio.rocks"),
-/// so that an app that found this server by its IP address can use the HTTPS one.
-fn https_domain(config_dir: &FsPath) -> Option<String> {
-    use base64::Engine;
-    let pem = std::fs::read_to_string(config_dir.join("https-cert.pem")).ok()?;
-    let body = pem.split("-----BEGIN CERTIFICATE-----").nth(1)?.split("-----END").next()?;
-    let text: String = body.split_whitespace().collect();
-    wildcard_domain(&base64::engine::general_purpose::STANDARD.decode(text).ok()?)
-}
-
-/// In the certificate each name follows a byte with its length.
-fn wildcard_domain(der: &[u8]) -> Option<String> {
-    (1..der.len().saturating_sub(1)).filter(|at| der[*at..].starts_with(b"*.")).find_map(|at| {
-        let name = std::str::from_utf8(der.get(at + 2..at + der[at - 1] as usize)?).ok()?;
-        (name.contains('.') && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.'))).then(|| name.to_owned())
-    })
-}
-
 async fn handle_dashboard(State(state): State<AppState>) -> Json<Value> {
     let (settings, device, memory, network, stats, hls) = tokio::join!(
         local_json("/settings"),
@@ -575,7 +557,11 @@ async fn handle_dashboard(State(state): State<AppState>) -> Json<Value> {
             "version": crate::VERSION,
             // Both read by the apps when they look for servers on the network.
             "name": sysinfo::System::host_name(),
-            "httpsDomain": https_domain(&state.config_dir),
+            // Apps that still look for a public name (httpsDomain) stay on http. The new ones use this
+            // address, and trust the authority with this fingerprint (GET /https/ca.pem).
+            "httpsDomain": null,
+            "httpsAddress": crate::https::address(&state.config_dir),
+            "httpsAuthority": crate::https::fingerprint(&state.config_dir),
             "uptimeSecs": STARTED.get().map(|s| s.elapsed().as_secs()).unwrap_or(0),
             "baseUrl": settings["baseUrl"],
             "maxConnections": v["btMaxConnections"],
@@ -1301,13 +1287,3 @@ mod series_tests {
     }
 }
 
-#[cfg(test)]
-mod network_search_tests {
-    #[test]
-    fn wildcard_domain_is_read_from_the_certificate() {
-        // "0" is the tag of what comes next, not a part of the name.
-        let der = b"\x05*.\x01\x0c\x16*.abc123.stremio.rocks0\x82";
-        assert_eq!(super::wildcard_domain(der).as_deref(), Some("abc123.stremio.rocks"));
-        assert_eq!(super::wildcard_domain(b"no wildcard"), None);
-    }
-}

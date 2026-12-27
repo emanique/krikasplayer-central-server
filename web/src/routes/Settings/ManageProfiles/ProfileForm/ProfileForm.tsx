@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import Icon from '@stremio/stremio-icons/react';
 import { useProfile } from 'stremio/common';
 import { Button, Toggle } from 'stremio/components';
 import { Group, Row, RowButton } from '../../components';
-import { ACCOUNT_SETTINGS_URL } from '../../Account/Account';
 import { useFormState } from '../useFormState';
 import { useFormActions } from '../useFormActions';
 import Avatars from '../Avatars';
@@ -53,9 +53,7 @@ const ProfileForm = ({ profile, addMode, addLocked }: Props) => {
         return (
             <React.Fragment>
                 <Group rowId={'locked'}>
-                    <Row label={profile?.name ?? t('USER_PROFILES_ADD_PROFILE')} supporters>
-                        <RowButton label={t('SETTINGS_MANAGE_SUBSCRIPTION')} href={ACCOUNT_SETTINGS_URL} external={true} />
-                    </Row>
+                    <Row label={profile?.name ?? t('USER_PROFILES_ADD_PROFILE')} />
                 </Group>
                 {
                     profile &&

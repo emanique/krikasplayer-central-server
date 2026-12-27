@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +35,7 @@ const Content = ({ profile, ctx }: Props) => {
         <React.Fragment>
             {
                 profile.features.catalogWeights && currentProfile?.canManageAddons &&
-                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} description={t('CONTENT_SETTINGS_DESCRIPTION')} supporters={profile.hasPremium} padded={true}>
+                    <Group rowId={'organize'} title={t('ORGANIZE_CONTENT')} description={t('CONTENT_SETTINGS_DESCRIPTION')} padded={true}>
                         <ContentSettings ctx={ctx} />
                         {
                             profile.hasPremium &&
@@ -51,7 +52,6 @@ const Content = ({ profile, ctx }: Props) => {
                         rowId={'streamPresets'}
                         title={t('SETTINGS_FILTER_STREAMS')}
                         description={presetsScope()}
-                        supporters={profile.hasPremium}
                         padded={true}
                     >
                         <StreamFilterPresets ctx={ctx} />

@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,9 +76,9 @@ const Downloads = () => {
     const variant = useMemo((): Variant | 'loading' | null => {
         if (profile.auth === null) return 'login';
         if (streamingServer.ipcKey === null) return 'web';
-        if (unreachable) return profile.features.downloads ? 'server' : 'supporter';
+        if (unreachable) return profile.features.downloads ? 'server' : 'web';
         if (!enabled || !loaded) return 'loading';
-        if (empty) return profile.features.downloads ? 'empty' : 'supporter';
+        if (empty) return profile.features.downloads ? 'empty' : 'web';
         return null;
     }, [profile.auth, profile.features.downloads, streamingServer.ipcKey, unreachable, enabled, loaded, empty]);
 
@@ -208,7 +209,7 @@ const Downloads = () => {
         </div>
     );
 
-    const showcase = variant === 'web' || variant === 'supporter' || variant === 'empty' ? variant : null;
+    const showcase = variant === 'web' || variant === 'empty' ? variant : null;
 
     return (
         <MainNavBars className={classNames(styles['downloads'], { [styles['full']]: showcase !== null })} route={'downloads'}>

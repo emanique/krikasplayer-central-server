@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::RwLock;
 
 use once_cell::sync::Lazy;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC};
@@ -112,12 +113,26 @@ pub static CINEMETA_CATALOGS_URL: Lazy<Url> = Lazy::new(|| {
 pub static CINEMETA_URL: Lazy<Url> = Lazy::new(|| {
     Url::parse("https://v3-cinemeta.strem.io/manifest.json").expect("CINEMETA_URL parse failed")
 });
-pub static USER_LIKES_API_URL: Lazy<Url> =
-    Lazy::new(|| Url::parse("https://likes.stremio.com").expect("API_URL parse failed"));
-pub static API_URL: Lazy<Url> =
-    Lazy::new(|| Url::parse("https://api.strem.io").expect("API_URL parse failed"));
-pub static LINK_API_URL: Lazy<Url> =
-    Lazy::new(|| Url::parse("https://link.stremio.com").expect("LINK_API_URL parse failed"));
+/// Address of the server that has the accounts (`/api/...`). Each app says which one it is before
+/// anything is asked: the web player is always with the server that it was opened from.
+#[cfg(not(test))]
+static ACCOUNTS_URL: Lazy<RwLock<Url>> = Lazy::new(|| RwLock::new(STREAMING_SERVER_URL.to_owned()));
+/// Another address than the streaming server's, so that the tests tell the two apart.
+#[cfg(test)]
+static ACCOUNTS_URL: Lazy<RwLock<Url>> =
+    Lazy::new(|| RwLock::new(Url::parse("https://accounts.test").expect("url parse failed")));
+
+pub fn api_url() -> Url {
+    ACCOUNTS_URL
+        .read()
+        .expect("accounts url read failed")
+        .to_owned()
+}
+
+pub fn set_api_url(url: Url) {
+    *ACCOUNTS_URL.write().expect("accounts url write failed") = url;
+}
+
 pub static STREAMING_SERVER_URL: Lazy<Url> =
     Lazy::new(|| Url::parse("http://127.0.0.1:11470").expect("STREAMING_SERVER_URL parse failed"));
 pub static IMDB_URL: Lazy<Url> =

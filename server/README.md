@@ -2,7 +2,7 @@
 
 The server of the [KriKas Player Central Server](../README.md). It is a changed version of [stream-server](https://github.com/perpetus/stream-server), © perpetus, under the [MIT licence](LICENSE).
 
-It answers the same requests as the streaming server of Stremio, so it keeps those addresses, the `STREMIO_*` variables and the `stremio-server` settings folder.
+The names of its addresses, variables and settings folder are the ones the players and older installations already use.
 
 | Folder | |
 | --- | --- |

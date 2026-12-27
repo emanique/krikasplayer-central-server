@@ -3,7 +3,6 @@ const PAGES = {
     INTERFACE: 'interface',
     CONTENT: 'content',
     PLAYER: 'player',
-    INTEGRATIONS: 'integrations',
     DEVICE: 'device',
     STREAMING: 'streaming',
     SERVER_DASHBOARD: 'server-dashboard',

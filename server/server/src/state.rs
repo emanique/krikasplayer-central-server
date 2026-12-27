@@ -20,6 +20,7 @@ pub struct AppState {
     pub http_addr: SocketAddr,
     pub update_install_exit_enabled: bool,
     pub iptv: Arc<crate::iptv::Iptv>,
+    pub accounts: Arc<crate::accounts::Accounts>,
     pub updater: Arc<crate::updater::UpdateManager>,
     pub local_index: LocalIndex,
     pub archive_cache: Arc<dashmap::DashMap<String, crate::archives::ArchiveSession>>,
@@ -87,6 +88,7 @@ impl AppState {
     ) -> Self {
         let settings_path = config_dir.join("settings.json");
         let iptv = Arc::new(crate::iptv::Iptv::new(&config_dir, false));
+        let accounts = Arc::new(crate::accounts::Accounts::new(&config_dir));
         let updater = Arc::new(crate::updater::UpdateManager::new(config_dir.clone()));
 
         Self {
@@ -101,6 +103,7 @@ impl AppState {
             http_addr: SocketAddr::from(([127, 0, 0, 1], 11470)),
             update_install_exit_enabled: true,
             iptv,
+            accounts,
             updater,
             local_index: LocalIndex::new(),
             archive_cache: Arc::new(dashmap::DashMap::new()),

@@ -9,17 +9,17 @@ const { default: Icon } = require('@stremio/stremio-icons/react');
 const Modal = require('stremio/router/Modal');
 const { useCore } = require('stremio/core');
 const { useBinaryState } = require('stremio/common');
+const { callAccounts } = require('stremio/common/accounts');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
-const { Button, Image, Checkbox } = require('stremio/components');
+const { Button, Image } = require('stremio/components');
 const CredentialsTextInput = require('./CredentialsTextInput');
 const PasswordResetModal = require('./PasswordResetModal');
-const useFacebookLogin = require('./useFacebookLogin');
-const { default: useAppleLogin } = require('./useAppleLogin');
 
 const styles = require('./styles');
 
 const SIGNUP_FORM = 'signup';
 const LOGIN_FORM = 'login';
+const MIN_PASSWORD = 6;
 
 const Intro = () => {
     const [queryParams, setQueryParams] = useSearchParams();
@@ -27,14 +27,9 @@ const Intro = () => {
     const core = useCore();
     const { t } = useTranslation();
     const routeFocused = useRouteFocused();
-    const [startFacebookLogin, stopFacebookLogin] = useFacebookLogin();
-    const [startAppleLogin, stopAppleLogin] = useAppleLogin();
     const emailRef = React.useRef(null);
     const passwordRef = React.useRef(null);
     const confirmPasswordRef = React.useRef(null);
-    const termsRef = React.useRef(null);
-    const privacyPolicyRef = React.useRef(null);
-    const marketingRef = React.useRef(null);
     const errorRef = React.useRef(null);
     const [passwordRestModalOpen, openPasswordRestModal, closePasswordResetModal] = useBinaryState(false);
     const [loaderModalOpen, openLoaderModal, closeLoaderModal] = useBinaryState(false);
@@ -48,9 +43,6 @@ const Intro = () => {
                             email: '',
                             password: '',
                             confirmPassword: '',
-                            termsAccepted: false,
-                            privacyPolicyAccepted: false,
-                            marketingAccepted: false,
                             error: ''
                         };
                     }
@@ -60,12 +52,6 @@ const Intro = () => {
                         ...state,
                         error: '',
                         [action.name]: action.value
-                    };
-                case 'toggle-checkbox':
-                    return {
-                        ...state,
-                        error: '',
-                        [action.name]: !state[action.name]
                     };
                 case 'error':
                     return {
@@ -77,66 +63,16 @@ const Intro = () => {
             }
         },
         {
-            form: [LOGIN_FORM, SIGNUP_FORM].includes(queryParams.get('form')) ? queryParams.get('form') : SIGNUP_FORM,
+            form: [LOGIN_FORM, SIGNUP_FORM].includes(queryParams.get('form')) ? queryParams.get('form') : LOGIN_FORM,
             email: '',
             password: '',
             confirmPassword: '',
-            termsAccepted: false,
-            privacyPolicyAccepted: false,
-            marketingAccepted: false,
             error: ''
         }
     );
-    const loginWithFacebook = React.useCallback(() => {
-        openLoaderModal();
-        startFacebookLogin()
-            .then(({ email, password }) => {
-                core.transport.dispatch({
-                    action: 'Ctx',
-                    args: {
-                        action: 'Authenticate',
-                        args: {
-                            type: 'Login',
-                            email,
-                            password,
-                            facebook: true
-                        }
-                    }
-                });
-            })
-            .catch((error) => {
-                closeLoaderModal();
-                dispatch({ type: 'error', error: error.message });
-            });
-    }, [startFacebookLogin, openLoaderModal, closeLoaderModal]);
-    const loginWithApple = React.useCallback(() => {
-        openLoaderModal();
-        startAppleLogin()
-            .then(({ token, sub, email, name }) => {
-                core.transport.dispatch({
-                    action: 'Ctx',
-                    args: {
-                        action: 'Authenticate',
-                        args: {
-                            type: 'Apple',
-                            token,
-                            sub,
-                            email,
-                            name
-                        }
-                    }
-                });
-            })
-            .catch((error) => {
-                closeLoaderModal();
-                dispatch({ type: 'error', error: error.message });
-            });
-    }, [startAppleLogin, openLoaderModal, closeLoaderModal]);
-    const cancelSocialLogin = React.useCallback(() => {
-        stopFacebookLogin();
-        stopAppleLogin();
+    const cancelLogin = React.useCallback(() => {
         closeLoaderModal();
-    }, [stopFacebookLogin, stopAppleLogin, closeLoaderModal]);
+    }, [closeLoaderModal]);
     const loginWithEmail = React.useCallback(() => {
         if (typeof state.email !== 'string' || state.email.length === 0 || !emailRef.current.validity.valid) {
             dispatch({ type: 'error', error: t('INVALID_EMAIL') });
@@ -160,31 +96,19 @@ const Intro = () => {
         });
     }, [state.email, state.password]);
     const loginAsGuest = React.useCallback(() => {
-        if (!state.termsAccepted) {
-            dispatch({ type: 'error', error: t('MUST_ACCEPT_TERMS') });
-            return;
-        }
         navigate('/');
-    }, [state.termsAccepted]);
+    }, []);
     const signup = React.useCallback(() => {
         if (typeof state.email !== 'string' || state.email.length === 0 || !emailRef.current.validity.valid) {
             dispatch({ type: 'error', error: t('INVALID_EMAIL') });
             return;
         }
-        if (typeof state.password !== 'string' || state.password.length === 0) {
-            dispatch({ type: 'error', error: t('INVALID_PASSWORD') });
+        if (typeof state.password !== 'string' || state.password.length < MIN_PASSWORD) {
+            dispatch({ type: 'error', error: t('KK_PASSWORD_SHORT') });
             return;
         }
         if (state.password !== state.confirmPassword) {
             dispatch({ type: 'error', error: t('PASSWORDS_NOMATCH') });
-            return;
-        }
-        if (!state.termsAccepted) {
-            dispatch({ type: 'error', error: t('MUST_ACCEPT_TERMS') });
-            return;
-        }
-        if (!state.privacyPolicyAccepted) {
-            dispatch({ type: 'error', error: t('MUST_ACCEPT_PRIVACY_POLICY') });
             return;
         }
         openLoaderModal();
@@ -197,15 +121,15 @@ const Intro = () => {
                     email: state.email,
                     password: state.password,
                     gdpr_consent: {
-                        tos: state.termsAccepted,
-                        privacy: state.privacyPolicyAccepted,
-                        marketing: state.marketingAccepted,
+                        tos: true,
+                        privacy: true,
+                        marketing: false,
                         from: 'web'
                     }
                 }
             }
         });
-    }, [state.email, state.password, state.confirmPassword, state.termsAccepted, state.privacyPolicyAccepted, state.marketingAccepted]);
+    }, [state.email, state.password, state.confirmPassword]);
     const emailOnChange = React.useCallback((event) => {
         dispatch({
             type: 'change-credentials',
@@ -237,10 +161,6 @@ const Intro = () => {
             value: event.currentTarget.value
         });
     }, []);
-    const confirmPasswordOnSubmit = React.useCallback((event) => {
-        event.preventDefault();
-        termsRef.current.focus();
-    }, []);
     const formOnSubmit = React.useCallback((event) => {
         event.preventDefault();
         if (state.form === SIGNUP_FORM) {
@@ -249,19 +169,18 @@ const Intro = () => {
             loginWithEmail();
         }
     }, [state.form, signup, loginWithEmail]);
-    const toggleTermsAccepted = React.useCallback(() => {
-        dispatch({ type: 'toggle-checkbox', name: 'termsAccepted' });
-    }, []);
-    const togglePrivacyPolicyAccepted = React.useCallback(() => {
-        dispatch({ type: 'toggle-checkbox', name: 'privacyPolicyAccepted' });
-    }, []);
-    const toggleMarketingAccepted = React.useCallback(() => {
-        dispatch({ type: 'toggle-checkbox', name: 'marketingAccepted' });
-    }, []);
     const switchFormOnClick = React.useCallback(() => {
         const queryParams = new URLSearchParams([['form', state.form === SIGNUP_FORM ? LOGIN_FORM : SIGNUP_FORM]]);
         setQueryParams(queryParams);
     }, [state.form]);
+    React.useEffect(() => {
+        // On a new server the first thing to do is to make its first account.
+        if (!queryParams.get('form')) {
+            callAccounts('getState', {})
+                .then(({ hasAccounts }) => !hasAccounts && dispatch({ type: 'set-form', form: SIGNUP_FORM }))
+                .catch((error) => console.error(error));
+        }
+    }, []);
     React.useEffect(() => {
         if ([LOGIN_FORM, SIGNUP_FORM].includes(queryParams.get('form'))) {
             dispatch({ type: 'set-form', form: queryParams.get('form') });
@@ -307,14 +226,13 @@ const Intro = () => {
                     <Image className={styles['logo']} src={require('/assets/images/logo.png')} alt={' '} />
                 </div>
                 <div className={styles['title-container']}>
-                    {t('KRIKAS_SLOGAN')}
+                    {t('KK_SLOGAN')}
                 </div>
                 <div className={styles['slogan-container']}>
-                    {t('KRIKAS_SLOGAN_ALL')}
+                    {t('KK_SLOGAN_2')}
                 </div>
             </div>
             <div className={styles['content-container']}>
-                <div className={styles['account-note']}>{t('KRIKAS_ACCOUNT')}</div>
                 <form className={styles['form-container']} noValidate={true} onSubmit={formOnSubmit}>
                     <CredentialsTextInput
                         ref={emailRef}
@@ -350,34 +268,12 @@ const Intro = () => {
                                     type={'password'}
                                     name={'confirm-password'}
                                     autoComplete={'new-password'}
-                                    enterKeyHint={'next'}
+                                    enterKeyHint={'go'}
                                     placeholder={t('PASSWORD_CONFIRM')}
                                     value={state.confirmPassword}
                                     onChange={confirmPasswordOnChange}
-                                    onSubmit={confirmPasswordOnSubmit}
                                 />
-                                <Checkbox
-                                    ref={termsRef}
-                                    label={t('READ_AND_AGREE')}
-                                    link={t('TOS')}
-                                    href={'https://www.stremio.com/tos'}
-                                    checked={state.termsAccepted}
-                                    onChange={toggleTermsAccepted}
-                                />
-                                <Checkbox
-                                    ref={privacyPolicyRef}
-                                    label={t('READ_AND_AGREE')}
-                                    link={t('PRIVACY_POLICY')}
-                                    href={'https://www.stremio.com/privacy'}
-                                    checked={state.privacyPolicyAccepted}
-                                    onChange={togglePrivacyPolicyAccepted}
-                                />
-                                <Checkbox
-                                    ref={marketingRef}
-                                    label={t('MARKETING_AGREE')}
-                                    checked={state.marketingAccepted}
-                                    onChange={toggleMarketingAccepted}
-                                />
+                                <div className={styles['account-note']}>{t('KK_ACCOUNT_LOCAL')}</div>
                             </React.Fragment>
                             :
                             <div className={styles['forgot-password-link-container']}>
@@ -395,38 +291,12 @@ const Intro = () => {
                     </button>
                 </form>
                 <div className={styles['options-container']}>
-                    <Button className={classnames(styles['form-button'], styles['facebook-button'])} onClick={loginWithFacebook}>
-                        <Icon className={styles['icon']} name={'facebook'} />
-                        <div className={styles['label']}>{t('FB_LOGIN')}</div>
+                    <Button className={classnames(styles['form-button'], styles['switch-form-button'])} onClick={switchFormOnClick}>
+                        <div className={styles['label']}>{state.form === SIGNUP_FORM ? t('KK_HAVE_ACCOUNT') : t('KK_NEW_ACCOUNT')}</div>
                     </Button>
-                    <Button className={classnames(styles['form-button'], styles['apple-button'])} onClick={loginWithApple}>
-                        <Icon className={styles['icon']} name={'macos'} />
-                        <div className={styles['label']}>{t('APPLE_LOGIN')}</div>
+                    <Button className={classnames(styles['form-button'], styles['guest-login-button'])} onClick={loginAsGuest}>
+                        <div className={styles['label']}>{t('GUEST_LOGIN')}</div>
                     </Button>
-                    {
-                        state.form === SIGNUP_FORM ?
-                            <Button className={classnames(styles['form-button'], styles['login-form-button'])} onClick={switchFormOnClick}>
-                                <div className={styles['label']}>{t('LOG_IN')}</div>
-                            </Button>
-                            :
-                            null
-                    }
-                    {
-                        state.form === LOGIN_FORM ?
-                            <Button className={classnames(styles['form-button'], styles['signup-form-button'])} onClick={switchFormOnClick}>
-                                <div className={styles['label']}>{t('SIGN_UP_EMAIL')}</div>
-                            </Button>
-                            :
-                            null
-                    }
-                    {
-                        state.form === SIGNUP_FORM ?
-                            <Button className={classnames(styles['form-button'], styles['guest-login-button'])} onClick={loginAsGuest}>
-                                <div className={styles['label']}>{t('GUEST_LOGIN')}</div>
-                            </Button>
-                            :
-                            null
-                    }
                 </div>
             </div>
             {
@@ -441,7 +311,7 @@ const Intro = () => {
                         <div className={styles['loader-container']}>
                             <Icon className={styles['icon']} name={'person'} />
                             <div className={styles['label']}>{t('AUTHENTICATING')}</div>
-                            <Button className={styles['button']} onClick={cancelSocialLogin}>
+                            <Button className={styles['button']} onClick={cancelLogin}>
                                 {t('BUTTON_CANCEL')}
                             </Button>
                         </div>

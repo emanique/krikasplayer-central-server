@@ -1,4 +1,5 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import { useMemo } from 'react';
 import CONSTANTS from 'stremio/common/CONSTANTS';
@@ -25,7 +26,7 @@ const ALLOWED_REDIRECTS: RegExp[] = [
     /^\/(?:metadetails|detail)\/[^/]*\/[^/]*(?:\/[^/]*)?$/,
 ];
 
-const toWarningHref = (url: string) => `https://www.stremio.com/warning#${encodeURIComponent(url)}`;
+const toWarningHref = (url: string) => `external.html#${encodeURIComponent(url)}`;
 
 const parseUrl = (value: string): URL | null => {
     try {

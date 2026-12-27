@@ -8,7 +8,6 @@ const { useTranslation } = require('react-i18next');
 const { default: Icon } = require('@stremio/stremio-icons/react');
 const { Button } = require('stremio/components');
 const { default: Avatar } = require('stremio/components/Avatar');
-const { default: SupporterBadge } = require('stremio/components/SupporterBadge');
 const { default: useInstallPrompt } = require('stremio/common/useInstallPrompt');
 const { withCoreSuspender } = require('stremio/common/CoreSuspender');
 const useStreamingServer = require('stremio/common/useStreamingServer');
@@ -33,7 +32,6 @@ const NavMenuContent = ({ onClick, onClose }) => {
                 <Avatar className={styles['avatar-container']} src={avatarUrl} />
                 <div className={styles['user-info-details']}>
                     <div className={styles['email-container']}>
-                        { profile.hasPremium && <SupporterBadge className={styles['supporter-badge']} />}
                         <div className={styles['email-label']}>{profileName}</div>
                     </div>
                     <div className={styles['buttons-container']}>
@@ -82,7 +80,6 @@ const NavMenuContent = ({ onClick, onClose }) => {
                         <Button className={styles['nav-menu-option-container']} title={ t('DOWNLOADS') } href={'#/downloads'}>
                             <Icon className={styles['icon']} name={'download'} />
                             <div className={styles['nav-menu-option-label']}>{ t('DOWNLOADS') }</div>
-                            { profile.hasPremium && <SupporterBadge size={'icon-only'} className={styles['nav-menu-option-supporter-badge']} /> }
                         </Button>
                         : null
                 }
@@ -90,7 +87,7 @@ const NavMenuContent = ({ onClick, onClose }) => {
                     <Icon className={styles['icon']} name={'magnet-link'} />
                     <div className={styles['nav-menu-option-label']}>{ t('PLAY_URL_MAGNET_LINK') }</div>
                 </Button>
-                <Button className={styles['nav-menu-option-container']} title={ t('HELP_FEEDBACK') } href={'https://github.com/emanique/krikasplayer-central-server/issues'} target={'_blank'} rel={'noreferrer'}>
+                <Button className={styles['nav-menu-option-container']} title={ t('HELP_FEEDBACK') } href={'#/settings/help'}>
                     <Icon className={styles['icon']} name={'help'} />
                     <div className={styles['nav-menu-option-label']}>{ t('HELP_FEEDBACK') }</div>
                 </Button>

@@ -20,7 +20,7 @@ use crate::{
 
 fn fetch_handler(request: Request) -> TryEnvFuture<Box<dyn Any + Send>> {
     match request {
-        Request { url, .. } if url == "https://api.strem.io/api/getModal" => {
+        Request { url, .. } if url == "https://accounts.test/api/getModal" => {
             future::ok(Box::new(APIResult::Ok(Some(GetModalResponse {
                 id: "modal_id".to_owned(),
                 title: "title".to_owned(),
@@ -91,7 +91,7 @@ fn test_events() {
             .iter()
             .map(|request| request.url.as_str())
             .collect::<Vec<_>>(),
-        vec!["https://api.strem.io/api/getModal"],
+        vec!["https://accounts.test/api/getModal"],
         "Only the modal should be requested"
     );
 }

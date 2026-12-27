@@ -2,7 +2,7 @@
 // Each change is saved on the server itself (POST /settings) and applies to all clients.
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useServices } from 'stremio/services';
+import { useCore } from 'stremio/core';
 import { Group, Row, RowButton } from '../components';
 import styles from './ServerConfig.less';
 
@@ -85,7 +85,7 @@ const SECTIONS: { title: string, fields: Field[] }[] = [
     {
         title: 'Acesso remoto e actualizações',
         fields: [
-            { key: 'remoteHttps', label: 'Endpoint HTTPS (IP)', description: 'IP usado no certificado *.stremio.rocks (o acesso https:12470 das TVs). Mudar só se o IP do servidor mudar.', kind: 'text' },
+            { key: 'remoteHttps', label: 'Endpoint HTTPS (IP)', description: 'IP deste servidor no certificado krikasplayer.rock (o acesso https na porta 12470). Mudar só se o IP do servidor mudar.', kind: 'text' },
             { key: 'autoUpdateEnabled', label: 'Actualizações automáticas', description: 'Instala sozinho cada versão nova publicada em github.com/emanique/krikasplayer-central-server, depois de 10 minutos sem ninguém a ver. A cache e as definições ficam.', kind: 'bool' },
             { key: 'updateCheckIntervalHours', label: 'Intervalo de verificação', description: 'De quantas em quantas horas procura uma versão nova, com as actualizações automáticas ligadas.', kind: 'number', unit: 'h' },
         ],
@@ -142,7 +142,7 @@ const ServerSettings = ({ base }: { base: string }) => {
     const [encoders, setEncoders] = useState<string[]>([]);
     const [status, setStatus] = useState<string | null>(null);
     const [packaged, setPackaged] = useState(false);
-    const { core } = useServices();
+    const core = useCore();
 
     const load = useCallback(async () => {
         try {

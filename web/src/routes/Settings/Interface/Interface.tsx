@@ -29,7 +29,7 @@ const Interface = ({ profile, spotlight }: Props) => {
                 <Row rowId={'lang'} label={t('SETTINGS_UI_LANGUAGE')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...interfaceLanguageSelect} />
                 </Row>
-                <Row rowId={'theme'} label={t('THEME')} description={'Same themes as the KriKas Player app. The choice follows the account.'} control={'wide'}>
+                <Row rowId={'theme'} label={t('THEME')} description={t('KK_THEME_DESC')} control={'wide'}>
                     <MultiselectMenu className={'multiselect'} portal={true} {...interfaceThemes} />
                 </Row>
                 <Row rowId={'zoom'} label={t('SETTINGS_UI_ZOOM')} control={'scale'} stackOnPhone={true}>

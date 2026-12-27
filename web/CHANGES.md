@@ -1,0 +1,338 @@
+# Changes to the original web player
+
+This folder is a changed version of [stremio-web 6.3.2](https://github.com/Stremio/stremio-web/tree/v6.3.2),
+© 2017-2026 Smart code 203358507, licensed under the GNU GPL version 2 ([LICENSE.md](LICENSE.md)).
+The changes are by KriKas (github.com/emanique) and are under the same licence. Every changed source
+file says so, with the date of the change, at its top.
+
+## What is different
+
+- Name, logo, colours, font, icons, menus, pictures and avatars are the ones of KriKas Player.
+- Accounts are the ones of the central server the player comes from, not Stremio accounts: sign in,
+  profiles, library, add-ons, change and reset of the password, deletion, import of an exported file.
+- Trakt, the calendar subscription, Facebook and Apple sign in, plans and seasonal themes were taken out.
+- Server Config (dashboard, cache, settings, IPTV), more themes, live subtitles made by the central
+  server, and the server the player came from as its streaming server were added.
+
+## Changed files
+
+- `README.md` (2026-12-27)
+- `assets/favicons/favicon.ico` (2026-12-24)
+- `assets/images/anonymous.png` (2026-12-24)
+- `assets/images/avatar_fallback.png` (2026-12-24)
+- `assets/images/calendar_placeholder.png` (2026-12-24)
+- `assets/images/default_avatar.png` (2026-12-24)
+- `assets/images/empty.png` (2026-12-24)
+- `assets/images/icon.png` (2026-12-24)
+- `assets/images/icon_196x196.png` (2026-12-24)
+- `assets/images/icon_512x512.png` (2026-12-24)
+- `assets/images/library_placeholder.png` (2026-12-24)
+- `assets/images/logo.png` (2026-12-24)
+- `assets/images/maskable_icon.png` (2026-12-24)
+- `assets/images/maskable_icon_196x196.png` (2026-12-24)
+- `assets/images/maskable_icon_512x512.png` (2026-12-24)
+- `assets/images/monochrome_icon_512x512.png` (2026-12-24)
+- `assets/images/splash/apple-splash-1080-2340.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1125-2436.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1136-640.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1170-2532.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1179-2556.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1206-2622.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1242-2208.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1242-2688.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1260-2736.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1284-2778.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1290-2796.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1320-2868.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1334-750.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1488-2266.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1536-2048.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1620-2160.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1640-2360.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1668-2224.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1668-2388.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1668-2420.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-1792-828.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2048-1536.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2048-2732.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2064-2752.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2160-1620.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2208-1242.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2224-1668.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2266-1488.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2340-1080.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2360-1640.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2388-1668.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2420-1668.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2436-1125.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2532-1170.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2556-1179.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2622-1206.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2688-1242.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2732-2048.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2736-1260.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2752-2064.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2778-1284.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2796-1290.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-2868-1320.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-640-1136.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-750-1334.jpg` (2026-12-24)
+- `assets/images/splash/apple-splash-828-1792.jpg` (2026-12-24)
+- `assets/screenshots/board_narrow.webp` (2026-12-24)
+- `assets/screenshots/board_wide.webp` (2026-12-24)
+- `manifest.json` (2026-12-24)
+- `package.json` (2026-12-24)
+- `pnpm-lock.yaml` (2026-12-24)
+- `src/App/App.js` (2026-12-24)
+- `src/App/SearchParamsHandler.js` (2026-12-24)
+- `src/App/ServicesToaster.js` (2026-12-24)
+- `src/App/StreamingServerUrlModal/styles.less` (2026-12-24)
+- `src/App/WebUpdateScreen/WebUpdateScreen.less` (2026-12-24)
+- `src/App/WebUpdateScreen/WebUpdateScreen.tsx` (2026-12-24)
+- `src/App/styles.less` (2026-12-24)
+- `src/common/Platform/Platform.tsx` (2026-12-24)
+- `src/common/Toast/ToastItem/styles.less` (2026-12-24)
+- `src/common/useAvatar.ts` (2026-12-24)
+- `src/common/useMetaLinks.ts` (2026-12-24)
+- `src/components/ActionsGroup/ActionsGroup.less` (2026-12-24)
+- `src/components/AddonDetailsModal/styles.less` (2026-12-24)
+- `src/components/Avatar/Avatar.less` (2026-12-24)
+- `src/components/BottomSheet/BottomSheet.less` (2026-12-24)
+- `src/components/Chips/Chip/Chip.less` (2026-12-24)
+- `src/components/ColorInput/ColorInput.less` (2026-12-24)
+- `src/components/EventModal/styles.less` (2026-12-24)
+- `src/components/FloatingNavBar/FloatingNavBar.less` (2026-12-24)
+- `src/components/FloatingNavBar/LogoPill.tsx` (2026-12-24)
+- `src/components/FloatingNavBar/PillMenu.tsx` (2026-12-24)
+- `src/components/LibItem/LibItem.js` (2026-12-24)
+- `src/components/Links/Links.less` (2026-12-24)
+- `src/components/LiveTvContinueWatchingItem/LiveTvContinueWatchingItem.less` (2026-12-24)
+- `src/components/MainNavBars/MainNavBars.less` (2026-12-24)
+- `src/components/MainNavBars/MainNavBars.tsx` (2026-12-24)
+- `src/components/MetaItem/styles.less` (2026-12-24)
+- `src/components/MetaPreview/Actions.less` (2026-12-24)
+- `src/components/MetaPreview/Links.less` (2026-12-24)
+- `src/components/MetaRow/MetaRowPlaceholder/styles.less` (2026-12-24)
+- `src/components/MetaRow/styles.less` (2026-12-24)
+- `src/components/ModalDialog/styles.less` (2026-12-24)
+- `src/components/Multiselect/styles.less` (2026-12-24)
+- `src/components/MultiselectMenu/Label/Label.less` (2026-12-24)
+- `src/components/MultiselectMenu/MultiselectMenu.less` (2026-12-24)
+- `src/components/NavBar/HorizontalNavBar/HorizontalNavBar.js` (2026-12-24)
+- `src/components/NavBar/HorizontalNavBar/NavMenu/NavMenuContent.js` (2026-12-24)
+- `src/components/NavBar/HorizontalNavBar/SearchBar/styles.less` (2026-12-24)
+- `src/components/NavBar/HorizontalNavBar/styles.less` (2026-12-24)
+- `src/components/NavBar/VerticalNavBar/NavTabButton/styles.less` (2026-12-24)
+- `src/components/NavBar/VerticalNavBar/VerticalNavBar.js` (2026-12-24)
+- `src/components/NavBar/VerticalNavBar/styles.less` (2026-12-24)
+- `src/components/NumberInput/NumberInput.less` (2026-12-24)
+- `src/components/PinCodeModal/PinCodeModal.less` (2026-12-24)
+- `src/components/RemoteNotification/Prompt.tsx` (2026-12-24)
+- `src/components/RemoteNotification/RemoteNotification.tsx` (2026-12-24)
+- `src/components/RemoteNotification/styles.less` (2026-12-24)
+- `src/components/SearchBar/SearchBarPlaceholder/styles.less` (2026-12-24)
+- `src/components/SearchBar/styles.less` (2026-12-24)
+- `src/components/SeasonPicker/SeasonsBar.less` (2026-12-24)
+- `src/components/SegmentedControl/SegmentedControl.less` (2026-12-24)
+- `src/components/Slider/styles.less` (2026-12-24)
+- `src/components/SupporterBadge/styles.less` (2026-12-24)
+- `src/components/ToggleButton/ToggleButton.less` (2026-12-24)
+- `src/components/UpdateBanner/UpdateBanner.less` (2026-12-24)
+- `src/components/index.ts` (2026-12-24)
+- `src/core/Error/styles.less` (2026-12-24)
+- `src/index.html` (2026-12-24)
+- `src/index.js` (2026-12-24)
+- `src/routes/Addons/Addon/styles.less` (2026-12-24)
+- `src/routes/Addons/styles.less` (2026-12-24)
+- `src/routes/Board/Board.js` (2026-12-24)
+- `src/routes/Board/Spotlight/Placeholder.less` (2026-12-24)
+- `src/routes/Board/Spotlight/Slide.less` (2026-12-24)
+- `src/routes/Board/Spotlight/Spotlight.less` (2026-12-24)
+- `src/routes/Board/StreamingServerWarning/StreamingServerWarning.less` (2026-12-24)
+- `src/routes/Board/StreamingServerWarning/StreamingServerWarning.tsx` (2026-12-24)
+- `src/routes/Board/styles.less` (2026-12-24)
+- `src/routes/Calendar/Episode/Episode.less` (2026-12-24)
+- `src/routes/Calendar/Placeholder/Placeholder.less` (2026-12-24)
+- `src/routes/Details/Actions/Actions.less` (2026-12-24)
+- `src/routes/Details/Actions/PlayButton.less` (2026-12-24)
+- `src/routes/Details/Actions/RateButton.less` (2026-12-24)
+- `src/routes/Details/Actions/Toolbar.less` (2026-12-24)
+- `src/routes/Details/EpisodePicker/EpisodePicker.less` (2026-12-24)
+- `src/routes/Details/Hero/Hero.less` (2026-12-24)
+- `src/routes/Details/Live/Guide/GuideHeader.less` (2026-12-24)
+- `src/routes/Details/Live/Playback.less` (2026-12-24)
+- `src/routes/Details/Panel/Panel.less` (2026-12-24)
+- `src/routes/Details/Placeholder/Placeholder.less` (2026-12-24)
+- `src/routes/Details/Streams/Streams.less` (2026-12-24)
+- `src/routes/Details/Videos/Search.less` (2026-12-24)
+- `src/routes/Details/usePrimaryAction.ts` (2026-12-24)
+- `src/routes/Details/variables.less` (2026-12-24)
+- `src/routes/Discover/Guide/Guide.less` (2026-12-24)
+- `src/routes/Downloads/Downloads.less` (2026-12-24)
+- `src/routes/Downloads/Downloads.tsx` (2026-12-24)
+- `src/routes/Downloads/Placeholder/Placeholder.less` (2026-12-24)
+- `src/routes/Downloads/SelectionBar/SelectionBar.less` (2026-12-24)
+- `src/routes/Downloads/Showcase/Demo.less` (2026-12-24)
+- `src/routes/Downloads/Showcase/Showcase.tsx` (2026-12-24)
+- `src/routes/Intro/Intro.js` (2026-12-24)
+- `src/routes/Intro/PasswordResetModal/PasswordResetModal.js` (2026-12-24)
+- `src/routes/Intro/PasswordResetModal/styles.less` (2026-12-24)
+- `src/routes/Intro/styles.less` (2026-12-24)
+- `src/routes/Library/Placeholder/Placeholder.less` (2026-12-24)
+- `src/routes/Player/Buffering/Buffering.less` (2026-12-24)
+- `src/routes/Player/Buffering/Buffering.tsx` (2026-12-24)
+- `src/routes/Player/ControlBar/styles.less` (2026-12-24)
+- `src/routes/Player/Error/styles.less` (2026-12-24)
+- `src/routes/Player/Indicator/Indicator.less` (2026-12-24)
+- `src/routes/Player/Player.js` (2026-12-24)
+- `src/routes/Player/Stepper/Stepper.less` (2026-12-24)
+- `src/routes/Player/SubtitlesMenu/LiveSync/LiveSync.less` (2026-12-24)
+- `src/routes/Player/SubtitlesMenu/SyncButton/SyncButton.less` (2026-12-24)
+- `src/routes/Settings/Account/Account.less` (2026-12-24)
+- `src/routes/Settings/Account/Account.tsx` (2026-12-24)
+- `src/routes/Settings/AccountRow/AccountRow.less` (2026-12-24)
+- `src/routes/Settings/Appearance/Appearance.less` (2026-12-24)
+- `src/routes/Settings/Appearance/Appearance.tsx` (2026-12-24)
+- `src/routes/Settings/Content/Content.tsx` (2026-12-24)
+- `src/routes/Settings/Help/Help.tsx` (2026-12-24)
+- `src/routes/Settings/Hub/Hub.tsx` (2026-12-24)
+- `src/routes/Settings/Interface/Interface.tsx` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/CatalogCard.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/CatalogPicker.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/CatalogSheet.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/CatalogTray.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/CatalogsEmpty.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/PreviewCard.less` (2026-12-24)
+- `src/routes/Settings/Interface/SpotlightSettings/SpotlightSettings.less` (2026-12-24)
+- `src/routes/Settings/Interface/useInterfaceOptions.ts` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/Avatars/Avatars.less` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ImportAccount/Field/Field.less` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ImportAccount/ImportAccount.tsx` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ImportAccount/SignIn/SignIn.tsx` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ImportAccount/useImportFlow.ts` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ProfileForm/NameField.less` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ProfileForm/ProfileForm.less` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ProfileForm/ProfileForm.tsx` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ProfileStrip/ProfileCard.tsx` (2026-12-24)
+- `src/routes/Settings/ManageProfiles/ProfileStrip/ProfileStrip.tsx` (2026-12-24)
+- `src/routes/Settings/Menu/Menu.less` (2026-12-24)
+- `src/routes/Settings/Settings.less` (2026-12-24)
+- `src/routes/Settings/Settings.tsx` (2026-12-24)
+- `src/routes/Settings/Streaming/Streaming.tsx` (2026-12-24)
+- `src/routes/Settings/Streaming/URLsManager/AddItem/AddItem.less` (2026-12-24)
+- `src/routes/Settings/Streaming/URLsManager/Item/Item.less` (2026-12-24)
+- `src/routes/Settings/components/Group/Group.tsx` (2026-12-24)
+- `src/routes/Settings/components/Page/Page.less` (2026-12-24)
+- `src/routes/Settings/components/Row/Row.less` (2026-12-24)
+- `src/routes/Settings/components/Row/Row.tsx` (2026-12-24)
+- `src/routes/Settings/components/RowButton/RowButton.less` (2026-12-24)
+- `src/routes/Settings/components/SearchField/SearchField.less` (2026-12-24)
+- `src/routes/Settings/constants.ts` (2026-12-24)
+- `src/routes/Settings/useSettingsPages.ts` (2026-12-24)
+- `src/routes/Settings/useSettingsSearch.ts` (2026-12-24)
+- `src/routes/UserProfiles/Placeholder/Placeholder.less` (2026-12-24)
+- `src/routes/UserProfiles/Profile/Profile.less` (2026-12-24)
+- `src/routes/UserProfiles/Profile/Profile.tsx` (2026-12-24)
+- `src/routes/UserProfiles/UserProfiles.less` (2026-12-24)
+- `src/themes.ts` (2026-12-24)
+- `tests/copyright.spec.js` (2026-12-24)
+- `tsconfig.json` (2026-12-24)
+- `webpack.config.js` (2026-12-24)
+
+## New files
+
+- `assets/external.html`
+- `assets/fonts/PlusJakartaSans-OFL.txt`
+- `assets/fonts/Rubik-OFL.txt`
+- `assets/fonts/rubik-arabic-wght-normal.woff2`
+- `assets/fonts/rubik-cyrillic-ext-wght-normal.woff2`
+- `assets/fonts/rubik-cyrillic-wght-normal.woff2`
+- `assets/fonts/rubik-hebrew-wght-normal.woff2`
+- `assets/fonts/rubik-latin-ext-wght-normal.woff2`
+- `assets/fonts/rubik-latin-wght-normal.woff2`
+- `assets/images/avatars/avatar-0.png`
+- `assets/images/avatars/avatar-1.png`
+- `assets/images/avatars/avatar-10.png`
+- `assets/images/avatars/avatar-11.png`
+- `assets/images/avatars/avatar-2.png`
+- `assets/images/avatars/avatar-3.png`
+- `assets/images/avatars/avatar-4.png`
+- `assets/images/avatars/avatar-5.png`
+- `assets/images/avatars/avatar-6.png`
+- `assets/images/avatars/avatar-7.png`
+- `assets/images/avatars/avatar-8.png`
+- `assets/images/avatars/avatar-9.png`
+- `assets/images/symbol.png`
+- `assets/images/symbol_mono.svg`
+- `patches/patch_video_central_live.py`
+- `patches/stremio-video-0.4.0-central-live.diff`
+- `scripts/apply-local-overrides.sh`
+- `scripts/build-icons.mjs`
+- `src/common/accounts.ts`
+- `src/common/cachedSource.ts`
+- `src/common/krikasTexts.js`
+- `src/common/useResume.ts`
+- `src/icons/LICENSE.md`
+- `src/icons/icons.json`
+- `src/icons/index.tsx`
+- `src/routes/Board/FeaturedHero/FeaturedHero.less`
+- `src/routes/Board/FeaturedHero/FeaturedHero.tsx`
+- `src/routes/Board/FeaturedHero/index.ts`
+- `src/routes/Settings/Account/DeletionRow.tsx`
+- `src/routes/Settings/Account/ImportRow.tsx`
+- `src/routes/Settings/Account/PasswordRow.tsx`
+- `src/routes/Settings/ServerConfig/IptvConfig.tsx`
+- `src/routes/Settings/ServerConfig/PackageUpdate.tsx`
+- `src/routes/Settings/ServerConfig/ServerConfig.less`
+- `src/routes/Settings/ServerConfig/ServerConfig.tsx`
+- `src/routes/Settings/ServerConfig/ServerSettings.tsx`
+- `src/routes/Settings/ServerConfig/index.ts`
+- `src/themesExtra.ts`
+
+## Removed files
+
+- `.dockerignore`
+- `.github/ISSUE_TEMPLATE/bug_report.yml`
+- `.github/ISSUE_TEMPLATE/feature_request.yml`
+- `.github/dependabot.yml`
+- `.github/workflows/auto_assign.yml`
+- `.github/workflows/build.yml`
+- `.github/workflows/pages.yml`
+- `.github/workflows/pages_cleanup.yml`
+- `.github/workflows/release.yml`
+- `.well-known/apple-app-site-association`
+- `CODE_OF_CONDUCT.md`
+- `CONTRIBUTING.md`
+- `Dockerfile`
+- `assets/images/background_1.svg`
+- `assets/images/background_2.svg`
+- `assets/images/stremio_symbol.png`
+- `assets/images/stremur-subscriptions@2x.png`
+- `assets/screenshots/board.png`
+- `assets/screenshots/discover.png`
+- `assets/screenshots/metadetails.png`
+- `src/common/seasonal.less`
+- `src/components/SupporterBadge/SupporterBadge.tsx`
+- `src/components/SupporterBadge/index.ts`
+- `src/components/WelcomeSupportersModal/WelcomeSupportersModal.tsx`
+- `src/components/WelcomeSupportersModal/index.ts`
+- `src/components/WelcomeSupportersModal/steps/AllSet.tsx`
+- `src/components/WelcomeSupportersModal/steps/Appearance.tsx`
+- `src/components/WelcomeSupportersModal/steps/Cinemeta.tsx`
+- `src/components/WelcomeSupportersModal/steps/Downloads.tsx`
+- `src/components/WelcomeSupportersModal/steps/IntroOutro.tsx`
+- `src/components/WelcomeSupportersModal/steps/OrganizeContent.tsx`
+- `src/components/WelcomeSupportersModal/steps/Profiles.tsx`
+- `src/components/WelcomeSupportersModal/steps/Streams.tsx`
+- `src/components/WelcomeSupportersModal/steps/Welcome.tsx`
+- `src/components/WelcomeSupportersModal/steps/index.ts`
+- `src/components/WelcomeSupportersModal/styles.less`
+- `src/components/WelcomeSupportersModal/useWelcomeSupporters.ts`
+- `src/routes/Intro/useAppleLogin.ts`
+- `src/routes/Intro/useFacebookLogin.ts`
+- `src/routes/Intro/useSocialLogin.ts`
+- `src/routes/Settings/Integrations/Integrations.tsx`
+- `src/routes/Settings/Integrations/index.ts`
+- `src/routes/Settings/ManageProfiles/ImportAccount/useImportSignIn.ts`
+- `src/routes/Settings/isTraktAuthenticated.ts`
+- `src/routes/Settings/useTraktAuth.ts`

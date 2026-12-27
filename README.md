@@ -3,21 +3,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/emanique/krikasplayer-central-server/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/emanique/krikasplayer-central-server?style=for-the-badge&label=version&color=7c3aed"></a>
+  <a href="https://github.com/emanique/krikasplayer-central-server/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/emanique/krikasplayer-central-server?style=for-the-badge&label=version&color=ff8a1f"></a>
   <img alt="Linux Ubuntu · Debian" src="https://img.shields.io/badge/Linux-Ubuntu_%C2%B7_Debian-334155?style=for-the-badge&logo=linux&logoColor=white">
   <img alt="Windows 10 · 11" src="https://img.shields.io/badge/Windows-10_%C2%B7_11-334155?style=for-the-badge">
   <img alt="Rust server" src="https://img.shields.io/badge/Rust-server-334155?style=for-the-badge&logo=rust&logoColor=white">
 </p>
 
 <p align="center">
-  <b>🟣 Central Server</b> ·
-  <a href="https://github.com/emanique/stremio-native-app-windows">🔵 Windows App</a> ·
-  <a href="https://github.com/emanique/stremio-native-app-android">🟢 Android App</a> ·
-  <a href="https://github.com/emanique/stremio-native-app-androidtv">🩷 Android TV App</a> ·
-  <a href="https://github.com/emanique/stremio-native-local-server">🟠 Local Server</a>
+  <b>🦀 Central Server</b> ·
+  <a href="https://github.com/emanique/krikasplayer-app-windows">🔵 Windows App</a> ·
+  <a href="https://github.com/emanique/krikasplayer-app-android">🟢 Android App</a> ·
+  <a href="https://github.com/emanique/krikasplayer-app-androidtv">🩷 Android TV App</a> ·
+  <a href="https://github.com/emanique/krikasplayer-local-server">🟠 Local Server</a>
 </p>
 
-**One computer of the house keeps the films, and every other device watches them.** A streaming server with its own web player, for Linux and Windows. Nothing has to be configured. Compatible with Stremio accounts and add-ons.
+**One computer of the house keeps the films, and every other device watches them.** A streaming server with its own web player, for Linux and Windows. Nothing has to be configured.
 
 <p align="center">
   <img src=".github/readme/web-player.webp" alt="The web player, with invented titles" width="100%">
@@ -36,12 +36,13 @@
 | 💬 **Portuguese subtitles** | Made from English films, for the whole film or live while you watch |
 | 📊 **Server Config** | Dashboard, cache, uploads of films and subtitles, and every setting, from the web player or the apps |
 | 📌 **Cache you control** | Pin the films to keep; what is being watched is never deleted |
-| 🔒 **HTTPS by itself** | Gets and renews its certificate without an account, as TVs need |
+| 👤 **Accounts of the house** | Accounts, profiles with PIN, library and add-ons are kept on this server. No account anywhere else |
+| 🔒 **HTTPS by itself** | Makes and renews its own certificate, `krikasplayer.rock`, without asking any service |
 | ⬆️ **Updates** | On request or automatic, waiting until nobody is watching |
 
 ## 🧰 Add-ons that come with the server
 
-The central server brings its own add-ons, in the format of Stremio. The apps and the web player ask it which ones it has and install them by themselves: there is no address to copy. They sit beside the add-ons of your account, which stay as they are.
+The central server brings its own add-ons. The apps and the web player ask it which ones it has and install them by themselves: there is no address to copy. They sit beside the add-ons of your account, which stay as they are.
 
 | Add-on | What it gives you | Where it shows up |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ No channels or lists are included: a new installation starts empty.
 
 ## 🧩 The KriKas Player ecosystem
 
-Five repositories, one system. The apps are moving to the name KriKas Player too, so some of them still show the old one, Stremio Native. Each app works alone with the server it has inside, or together with the central server of the house. The highlighted box is this repository.
+Five repositories, one system. The apps are being moved to these repositories, one after the other. Each app works alone with the server it has inside, or together with the central server of the house. The highlighted box is this repository.
 
 ```mermaid
 flowchart TB
@@ -84,7 +85,7 @@ flowchart TB
     local -.->|"built into"| win & phone & tv
     local -.->|"base of"| central
 
-    style central fill:#7c3aed,color:#ffffff,stroke:#facc15,stroke-width:5px
+    style central fill:#ff8a1f,color:#17121c,stroke:#facc15,stroke-width:5px
     style win fill:#1d4ed8,color:#ffffff,stroke:#1d4ed8,stroke-width:1px
     style phone fill:#15803d,color:#ffffff,stroke:#15803d,stroke-width:1px
     style tv fill:#be185d,color:#ffffff,stroke:#be185d,stroke-width:1px
@@ -96,11 +97,11 @@ Solid lines are used while you watch; dotted lines are code shared when each pro
 
 | Repository | What it does |
 | --- | --- |
-| 🟣 **Central Server** (this one) | Keeps the films on one computer and serves them to the whole house, with a web player for any browser |
-| 🔵 [Windows App](https://github.com/emanique/stremio-native-app-windows) | Desktop app for Windows 10 and 11 |
-| 🟢 [Android App](https://github.com/emanique/stremio-native-app-android) | App for phones and tablets |
-| 🩷 [Android TV App](https://github.com/emanique/stremio-native-app-androidtv) | App for TVs and TV boxes, used with the remote control |
-| 🟠 [Local Server](https://github.com/emanique/stremio-native-local-server) | The streaming engine: inside the three apps, and the base of the central server |
+| 🦀 **Central Server** (this one) | Keeps the films on one computer and serves them to the whole house, with a web player for any browser |
+| 🔵 [Windows App](https://github.com/emanique/krikasplayer-app-windows) | Desktop app for Windows 10 and 11 |
+| 🟢 [Android App](https://github.com/emanique/krikasplayer-app-android) | App for phones and tablets |
+| 🩷 [Android TV App](https://github.com/emanique/krikasplayer-app-androidtv) | App for TVs and TV boxes, used with the remote control |
+| 🟠 [Local Server](https://github.com/emanique/krikasplayer-local-server) | The streaming engine: inside the three apps, and the base of the central server |
 
 ### What each screen can do
 
@@ -136,12 +137,30 @@ Windows 10 (1809) or 11, 64 bits. Download `krikasplayer-central-server-…-wind
 
 Go to `http://<address of that computer>:11470` on any device of the network; the Linux installer prints the address. In the apps, use the search in the streaming settings. Running the installer again updates or repairs, keeping the cache and the settings.
 
-### 🔁 Coming from Stremio Native Central Server
+### 🔁 Coming from version 1.0.9 or older
 
-Run this installer on the same computer. It takes over the films, the settings and the models of the old server, and then removes it. The address and the ports stay the same, so the apps need no change.
+The server had another name then. Run this installer on the same computer: it takes over the films, the settings and the models of the old server, and then removes it. The address and the ports stay the same, so films, lists and subtitles keep working in the apps. Accounts start again on this server: create them in the web player.
 
 > [!IMPORTANT]
 > The server has no password of its own: whoever reaches ports 11470 and 12470 can watch and change its settings. Keep it inside your network and do not forward those ports on the router.
+
+### 👤 Accounts
+
+The first time, choose **Create an account** in the web player. The account lives on this server: email and password are only used to sign in here, and no email is ever sent. Each account has profiles, each with its own library, *Continue Watching*, add-ons and optional PIN.
+
+- **Password forgotten:** *Forgot password* writes a code to `accounts/password-reset.txt`, beside the settings of the server. Whoever runs the server reads it there and gives it to the person.
+- **Library from somewhere else:** *Settings → Account → Bring in a file* adds the library and the add-ons of an exported file.
+- **Open to the network:** anyone who reaches the server can create an account on it. Over `http` the password travels without encryption inside your network: use the `https` address to avoid it.
+
+### 🔒 Trust the HTTPS address
+
+Each server has its own certificate authority, made on that computer when it is installed. Its private key never leaves it, and it is only good for `krikasplayer.rock` and private network addresses.
+
+| | |
+| --- | --- |
+| The Windows computer of the server | Nothing to do: the installer adds the authority to that computer, and removing the program takes it out |
+| Other computers and phones | Open `http://<address>:11470/https` once and follow the page. Compare the fingerprint with the one the installer shows |
+| TV browsers that take no certificates | Use the `http` address |
 
 ## 🤖 What is automatic
 
@@ -150,7 +169,7 @@ Run this installer on the same computer. It takes over the films, the settings a
 | **Address** | Found at each start, never written in a file by hand. |
 | **Graphics card** | Intel, AMD (VAAPI) and NVIDIA (NVENC) on Linux; NVIDIA, Intel and AMD on Windows. Each encoder is tried before it is used; without one, the processor converts the video. |
 | **Drivers** | Linux: installed from the distribution's packages. Windows: looked for in Windows Update when the card has none. A new NVIDIA driver on Linux needs one restart, and with Secure Boot on the system may ask to enroll a key. |
-| **HTTPS (port 12470)** | The server asks Stremio's service (api.strem.io) for the certificate and renews it. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
+| **HTTPS (port 12470)** | The server makes its own certificate and renews it. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
 | **Cache** | 50 GB on a new installation, never more than half of the free disk. Change it in Server Config. |
 | **Updates** | Server Config shows when there is a new version and installs it on request, once nothing is playing. Installing them by itself is off by default; it waits for 10 minutes without anyone watching. |
 | **FFmpeg** | Linux: downloaded by the installer. Windows: included. |
@@ -166,7 +185,7 @@ Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sud
 
 `/etc/default/krikasplayer-central-server` (Linux, optional), one `NAME=value` per line:
 
-- `STREMIO_VAAPI_DEVICE=/dev/dri/renderD129`: which graphics card to use, when there are several
+- `KRIKAS_VAAPI_DEVICE=/dev/dri/renderD129`: which graphics card to use, when there are several
 - `CENTRAL_THREADS=4`: processor threads for subtitles
 
 | | Linux | Windows |
@@ -184,7 +203,7 @@ Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sud
 
 | Folder | |
 | --- | --- |
-| `server/` | Streaming server (Rust), a copy of the code of the [Local Server](https://github.com/emanique/stremio-native-local-server) |
+| `server/` | Streaming server (Rust), a copy of the code of the [Local Server](https://github.com/emanique/krikasplayer-local-server) |
 | `web/` | Web player |
 | `core/` | Core of the web player (Rust, WebAssembly) |
 | `subtitles/` | Subtitle scripts |
@@ -192,8 +211,8 @@ Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sud
 
 ## 📄 Licence
 
-`server/` and `core/` are MIT, `web/` is GPL-2.0. They are changed versions of [stream-server](https://github.com/perpetus/stream-server), [stremio-core](https://github.com/Stremio/stremio-core) and [stremio-web](https://github.com/Stremio/stremio-web), and keep the notices of their authors. Every component and its source is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md).
+`server/` and `core/` are MIT, `web/` is GPL-2.0; [web/CHANGES.md](web/CHANGES.md) says what was changed from the original web player. Every component and its source is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md).
 
 ---
 
-<p align="center"><sub>Independent community project, compatible with Stremio but not affiliated with or endorsed by it. Stremio is a trademark of its owner.</sub></p>
+<p align="center"><sub>Independent community project. Authors and licences of every part: <a href="packaging/THIRD-PARTY.md">THIRD-PARTY.md</a>.</sub></p>

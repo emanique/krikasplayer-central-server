@@ -235,7 +235,7 @@ pub fn default_seeding_enabled() -> bool {
     true
 }
 
-/// Local build (Stremio Nativo): an update from GitHub would replace it and lose the local
+/// Local build (KriKas Player): an update from GitHub would replace it and lose the local
 /// changes, so automatic updates are always off.
 pub fn default_auto_update_enabled() -> bool {
     false
@@ -853,12 +853,7 @@ pub async fn get_https(
         Some(ip) => ip,
         None => return (StatusCode::BAD_REQUEST, "Missing ipAddress").into_response(),
     };
-    let auth_key = match params.get("authKey") {
-        Some(key) => key,
-        None => return (StatusCode::BAD_REQUEST, "Missing authKey").into_response(),
-    };
-
-    match crate::https::fetch_certificate(&state.config_dir, ip_address, Some(auth_key)).await {
+    match crate::https::prepare_for(&state.config_dir, ip_address).await {
         Ok(domain) => Json(json!({
             "ipAddress": ip_address,
             "domain": domain,
@@ -866,8 +861,8 @@ pub async fn get_https(
         }))
         .into_response(),
         Err(error) => {
-            tracing::warn!(%error, "HTTPS certificate request failed");
-            (StatusCode::INTERNAL_SERVER_ERROR, error).into_response()
+            tracing::warn!(%error, "no HTTPS certificate for this address");
+            (StatusCode::BAD_REQUEST, error).into_response()
         }
     }
 }

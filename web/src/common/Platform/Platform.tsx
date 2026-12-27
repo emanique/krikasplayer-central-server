@@ -1,3 +1,5 @@
+// Changed for KriKas Player, 2026-12-27.
+
 import React, { createContext, useContext } from 'react';
 import { WHITELISTED_HOSTS } from 'stremio/common/CONSTANTS';
 import { name, isMobile } from './device';
@@ -21,11 +23,11 @@ const PlatformProvider = ({ children }: Props) => {
 
     const openExternal = (url: string) => {
         try {
-            const { hostname } = new URL(url);
-            const isWhitelisted = WHITELISTED_HOSTS.some((host: string) =>
+            const { hostname, origin } = new URL(url);
+            const isWhitelisted = origin === window.location.origin || WHITELISTED_HOSTS.some((host: string) =>
                 hostname === host || hostname.endsWith('.' + host)
             );
-            const finalUrl = !isWhitelisted ? `https://www.stremio.com/warning#${encodeURIComponent(url)}` : url;
+            const finalUrl = !isWhitelisted ? new URL(`external.html#${encodeURIComponent(url)}`, window.location.href).href : url;
 
             window.open(finalUrl, '_blank');
         } catch (e) {

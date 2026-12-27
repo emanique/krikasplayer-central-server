@@ -1,9 +1,10 @@
 // Copyright (C) 2017-2025 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from '@stremio/stremio-icons/react';
-import { Avatar, BottomSheet, PinCodeModal, SupporterBadge } from 'stremio/components';
+import { Avatar, BottomSheet, PinCodeModal } from 'stremio/components';
 import ModalDialog from 'stremio/components/ModalDialog';
 import useOfflineToast from 'stremio/common/useOfflineToast';
 import { useAvatar } from 'stremio/common/useAvatar';
@@ -85,11 +86,6 @@ const Profile = (props: Props) => {
             </div>
             <div className={styles['content']}>
                 <div className={styles['header']}>{props.name}</div>
-                {
-                    props.locked ?
-                        <SupporterBadge className={styles['supporter-badge']} size={'icon-only'} />
-                        : null
-                }
                 {
                     props.isMaster ?
                         <div className={styles['label']}>{t('USER_PROFILES_ADMIN')}</div>

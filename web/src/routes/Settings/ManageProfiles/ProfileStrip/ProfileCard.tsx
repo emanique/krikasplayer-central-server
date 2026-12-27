@@ -1,10 +1,11 @@
 // Copyright (C) 2017-2026 Smart code 203358507
+// Changed for KriKas Player, 2026-12-27.
 
 import React from 'react';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useAvatar } from 'stremio/common/useAvatar';
-import { Avatar, Button, SupporterBadge } from 'stremio/components';
+import { Avatar, Button } from 'stremio/components';
 import styles from './ProfileStrip.less';
 
 type Props = {
@@ -35,7 +36,6 @@ const ProfileCard = ({ profile, selected, picker, onSelect }: Props) => {
             <div className={styles['name']}>{profile.name}</div>
             <div className={styles['role']}>
                 {profile.isMaster ? t('USER_PROFILES_ADMIN') : null}
-                {profile.locked ? <SupporterBadge size={'icon-only'} /> : null}
             </div>
         </Button>
     );
