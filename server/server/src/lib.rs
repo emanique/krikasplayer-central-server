@@ -405,7 +405,6 @@ async fn run_inner(
 
     let mut settings = AppState::load_settings(&config_dir, &default_settings);
     https::choose_address(&mut settings);
-    let https_ip = settings.remote_https.clone();
     let settings_arc = Arc::new(tokio::sync::RwLock::new(settings.clone()));
     let settings_path = config_dir.join("settings.json");
     let tracker_storage = Arc::new(state::TrackerStorageBridge::new(
@@ -656,7 +655,7 @@ async fn run_inner(
     if let Some(https_addr) = cfg.https_addr {
         background_tasks.push(diagnostics::logging::spawn_logged(
             "https-server",
-            https::serve(https_addr, https_cert_path, https_key_path, https_ip, app.clone()),
+            https::serve(https_addr, https_cert_path, https_key_path, settings_arc.clone(), app.clone()),
         ));
     }
 

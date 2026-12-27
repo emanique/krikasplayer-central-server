@@ -31,6 +31,8 @@ pt.Working=A preparar o servidor (pode demorar alguns minutos)...
 en.Working=Preparing the server (this can take a few minutes)...
 pt.Open=Abrir o web player
 en.Open=Open the web player
+pt.Ready=O web player está em:%n%n%1%n%nNeste computador abre sem avisos. Em cada um dos outros, instale primeiro o certificado deste servidor, uma só vez, em:%n%n%2%n%nAs apps não precisam deste passo.
+en.Ready=The web player is at:%n%n%1%n%nOn this computer it opens without warnings. On each of the others, first install the certificate of this server, only once, from:%n%n%2%n%nThe apps do not need this step.
 pt.Purge=Apagar também os filmes em cache e as definições?
 en.Purge=Delete the cached films and the settings too?
 pt.Failed=O servidor não ficou a funcionar. Os detalhes estão em %1
@@ -50,11 +52,11 @@ Source: "{#Package}\*"; DestDir: "{app}"; Excludes: "vc_redist.x64.exe"; Flags: 
 Source: "{#Package}\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{autoprograms}\KriKas Player Central Server"; Filename: "http://127.0.0.1:11470/"
+Name: "{autoprograms}\KriKas Player Central Server"; Filename: "https://127.0.0.1:12470/"
 
 [Run]
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:Working}"; Flags: waituntilterminated
-Filename: "http://127.0.0.1:11470/"; Description: "{cm:Open}"; Flags: postinstall shellexec nowait skipifsilent
+Filename: "{code:WebPlayer}"; Description: "{cm:Open}"; Flags: postinstall shellexec nowait skipifsilent
 
 [UninstallRun]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\setup.ps1"" -Remove"; Flags: runhidden waituntilterminated; RunOnceId: "Remove"
@@ -63,6 +65,34 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Fil
 Type: filesandordirs; Name: "{app}"
 
 [Code]
+// Written by the server once it has a certificate for the address of this computer.
+function HttpsAddress: String;
+var Text: AnsiString;
+begin
+  Result := '';
+  if LoadStringFromFile(ExpandConstant('{commonappdata}\KriKas Player Central Server\config\stremio-server\https-address.txt'), Text) then
+    Result := Trim(String(Text));
+end;
+
+// setup.ps1 leaves https-trusted.txt when the browsers of this computer accept the certificate.
+function WebPlayer(Param: String): String;
+begin
+  if (HttpsAddress <> '') and FileExists(ExpandConstant('{app}\https-trusted.txt')) then Result := HttpsAddress + '/'
+  else Result := 'http://127.0.0.1:11470/';
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+var Http: String;
+begin
+  if (CurPageID <> wpFinished) or (HttpsAddress = '') then Exit;
+  Http := HttpsAddress;
+  StringChangeEx(Http, 'https://', 'http://', True);
+  StringChangeEx(Http, ':12470', ':11470', True);
+  WizardForm.FinishedLabel.Caption := FmtMessage(CustomMessage('Ready'), [HttpsAddress, Http + '/https']);
+  WizardForm.FinishedLabel.Height := ScaleY(190);
+  WizardForm.RunList.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height;
+end;
+
 function Script(Arguments: String): Boolean;
 var Code: Integer;
 begin

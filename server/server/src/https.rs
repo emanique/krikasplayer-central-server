@@ -23,16 +23,21 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime};
+use tokio::sync::RwLock;
 
 /// The only place where this name is written.
 pub const DOMAIN: &str = "krikasplayer.rock";
 
 const CHECK_EVERY: Duration = Duration::from_secs(3);
 /// How often the addresses of this computer and the age of the certificate are looked at.
-const RENEW_CHECK_EVERY: Duration = Duration::from_secs(60);
+const RENEW_CHECK_EVERY: Duration = Duration::from_secs(15);
 const DAY: i64 = 24 * 60 * 60;
-const AUTHORITY_LASTS: i64 = 3650 * DAY;
+/// 1 January 2025. An authority made with the clock of the computer wrong is good all the same.
+const AUTHORITY_FROM: i64 = 1_735_689_600;
+/// The devices have to trust a new authority again, so it outlives the computer.
+const AUTHORITY_LASTS: i64 = 20 * 365 * DAY;
 /// Phones and browsers refuse certificates that last much longer than a year.
 const CERTIFICATE_LASTS: i64 = 397 * DAY;
 const RENEW_BEFORE: i64 = 60 * DAY;
@@ -64,11 +69,10 @@ fn seconds_now() -> i64 {
     SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
-/// From yesterday, for devices whose clock is a little late.
-fn set_dates(params: &mut CertificateParams, lasts: i64) -> Result<(), String> {
+fn set_dates(params: &mut CertificateParams, from: i64, to: i64) -> Result<(), String> {
     let at = |t| time::OffsetDateTime::from_unix_timestamp(t).map_err(|e| e.to_string());
-    params.not_before = at(seconds_now() - DAY)?;
-    params.not_after = at(seconds_now() + lasts)?;
+    params.not_before = at(from)?;
+    params.not_after = at(to)?;
     Ok(())
 }
 
@@ -86,10 +90,20 @@ fn write(path: &Path, content: &str) -> Result<(), String> {
     crate::accounts::write_private(path, content.as_bytes()).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
+/// The authority outlasts a certificate made at this moment. One that cannot be read is not
+/// replaced: the devices trust it, and the error says what is wrong.
+fn authority_lasts(dir: &Path, now: i64) -> bool {
+    let Some(der) = authority_der(dir) else { return true };
+    match x509_parser::parse_x509_certificate(&der) {
+        Ok((_, cert)) => cert.validity().not_after.timestamp() > now + CERTIFICATE_LASTS,
+        Err(_) => true,
+    }
+}
+
 /// The authority of this installation, made the first time.
-fn authority(dir: &Path) -> Result<Issuer<'static, KeyPair>, String> {
+fn authority(dir: &Path, now: i64) -> Result<Issuer<'static, KeyPair>, String> {
     let (cert, key) = (dir.join(AUTHORITY_CERT), dir.join(AUTHORITY_KEY));
-    if !cert.exists() || !key.exists() {
+    if !cert.exists() || !key.exists() || !authority_lasts(dir, now) {
         let pair = KeyPair::generate().map_err(|e| e.to_string())?;
         let mut params = CertificateParams::default();
         // The name of the computer tells the authorities of two servers apart.
@@ -105,7 +119,7 @@ fn authority(dir: &Path) -> Result<Issuer<'static, KeyPair>, String> {
                 .collect(),
             excluded_subtrees: Vec::new(),
         });
-        set_dates(&mut params, AUTHORITY_LASTS)?;
+        set_dates(&mut params, AUTHORITY_FROM.min(now - DAY), now + AUTHORITY_LASTS)?;
         let made = params.self_signed(&pair).map_err(|e| e.to_string())?;
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         write(&key, &pair.serialize_pem())?;
@@ -160,18 +174,20 @@ fn wanted_addresses(also: Ipv4Addr) -> BTreeSet<Ipv4Addr> {
 
 /// Makes a certificate when there is none, when it is about to end, when this computer has an
 /// address that is not in it, or when the authority is another one.
-fn make_certificate(dir: &Path, ip: Ipv4Addr) -> Result<(), String> {
+fn make_certificate(dir: &Path, ip: Ipv4Addr, now: i64) -> Result<(), String> {
     let (cert, made) = (dir.join("https-cert.pem"), dir.join(MADE));
     let old: Option<Made> = std::fs::read(&made).ok().and_then(|c| serde_json::from_slice(&c).ok());
     let by_hand = cert.exists() && !made.exists() && !dir.join(FETCHED).exists();
     if !by_hand {
-        let issuer = authority(dir)?;
+        let issuer = authority(dir, now)?;
         let signer = fingerprint(dir).ok_or("the authority cannot be read")?;
         let names = wanted_names();
         let mut addresses = wanted_addresses(ip);
         let good = cert.exists()
             && old.as_ref().is_some_and(|old| {
-                old.expires - RENEW_BEFORE > seconds_now()
+                old.expires - RENEW_BEFORE > now
+                    // Made with the clock ahead: the devices do not accept it yet.
+                    && old.expires - CERTIFICATE_LASTS <= now + DAY
                     && old.authority == signer
                     && names.is_subset(&old.names)
                     && addresses.is_subset(&old.addresses)
@@ -188,16 +204,20 @@ fn make_certificate(dir: &Path, ip: Ipv4Addr) -> Result<(), String> {
             params.key_usages = vec![KeyUsagePurpose::DigitalSignature];
             params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
             params.use_authority_key_identifier_extension = true;
-            set_dates(&mut params, CERTIFICATE_LASTS)?;
+            // From yesterday, for devices whose clock is a little late.
+            set_dates(&mut params, now - DAY, now + CERTIFICATE_LASTS)?;
             let pair = KeyPair::generate().map_err(|e| e.to_string())?;
             let signed = params.signed_by(&pair, &issuer).map_err(|e| e.to_string())?;
             write(&dir.join("https-key.pem"), &pair.serialize_pem())?;
             write(&cert, &signed.pem())?;
-            let content = Made { names, addresses, expires: seconds_now() + CERTIFICATE_LASTS, authority: signer };
+            let content = Made { names, addresses, expires: now + CERTIFICATE_LASTS, authority: signer };
             write(&made, &serde_json::to_string(&content).map_err(|e| e.to_string())?)?;
             let _ = std::fs::remove_file(dir.join(FETCHED));
             tracing::info!("HTTPS certificate created");
         }
+    }
+    if ip.is_loopback() {
+        return Ok(());
     }
     // Read by the installers, which show it at the end, and by the apps.
     let url = format!("https://{ip}:{}", crate::DEFAULT_HTTPS_PORT);
@@ -214,18 +234,28 @@ pub async fn prepare_for(dir: &Path, ip_address: &str) -> Result<String, String>
         return Err("not an address of this server in the local network".to_owned());
     }
     let dir = dir.to_path_buf();
-    tokio::task::spawn_blocking(move || make_certificate(&dir, ip)).await.map_err(|e| e.to_string())??;
+    tokio::task::spawn_blocking(move || make_certificate(&dir, ip, seconds_now())).await.map_err(|e| e.to_string())??;
     Ok(ip.to_string())
 }
 
-async fn keep_certificate(cert: PathBuf, first: String) {
+/// Runs as long as the server: the date, the address and the settings can change meanwhile, and
+/// the network can come up after the server.
+async fn keep_certificate(cert: PathBuf, settings: Arc<RwLock<ServerSettings>>) {
     let Some(dir) = cert.parent().map(Path::to_path_buf) else { return };
+    let mut last_error = None;
     loop {
-        // The address can change while the server runs.
-        let ip = if is_local(&first) { first.clone() } else { lan_address().map(|ip| ip.to_string()).unwrap_or(first.clone()) };
-        if let Err(error) = prepare_for(&dir, &ip).await {
-            tracing::warn!(%error, "HTTPS certificate not ready, trying again later");
+        choose_address(&mut *settings.write().await);
+        let ip = settings.read().await.remote_https.clone().unwrap_or_default();
+        let error = if ip.is_empty() { Some("no network yet".to_owned()) } else { prepare_for(&dir, &ip).await.err() };
+        // Said once, not at every check.
+        if let Some(error) = error.as_ref().filter(|_| error != last_error) {
+            tracing::warn!(%error, "HTTPS certificate not ready, trying again");
         }
+        // This computer opens the web player by HTTPS even with no network.
+        if error.is_some() {
+            let _ = prepare_for(&dir, "127.0.0.1").await;
+        }
+        last_error = error;
         tokio::time::sleep(RENEW_CHECK_EVERY).await;
     }
 }
@@ -305,9 +335,9 @@ fn modified(cert: &Path, key: &Path) -> Option<(SystemTime, SystemTime)> {
 }
 
 /// Waits for a certificate, serves HTTPS with it, and loads each new one that replaces it.
-pub async fn serve(addr: SocketAddr, cert: PathBuf, key: PathBuf, ip_address: Option<String>, app: Router) {
-    if let Some(ip) = ip_address.filter(|ip| auto_https() && !ip.is_empty()) {
-        tokio::spawn(keep_certificate(cert.clone(), ip));
+pub async fn serve(addr: SocketAddr, cert: PathBuf, key: PathBuf, settings: Arc<RwLock<ServerSettings>>, app: Router) {
+    if auto_https() {
+        tokio::spawn(keep_certificate(cert.clone(), settings));
     }
     let mut announced = false;
     let (config, mut loaded) = loop {
@@ -356,16 +386,61 @@ mod tests {
     fn the_certificate_is_kept_until_something_changes() {
         let dir = tempfile::tempdir().unwrap();
         let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap();
-        make_certificate(dir.path(), LAN).unwrap();
+        make_certificate(dir.path(), LAN, seconds_now()).unwrap();
         let (cert, authority) = (read("https-cert.pem"), read(AUTHORITY_CERT));
         assert_eq!(address(dir.path()).unwrap(), "https://192.168.1.20:12470");
-        make_certificate(dir.path(), LAN).unwrap();
+        make_certificate(dir.path(), LAN, seconds_now()).unwrap();
         assert_eq!(read("https-cert.pem"), cert);
         // Another address: a new certificate, from the same authority, that keeps the old address.
-        make_certificate(dir.path(), Ipv4Addr::new(192, 168, 1, 21)).unwrap();
+        make_certificate(dir.path(), Ipv4Addr::new(192, 168, 1, 21), seconds_now()).unwrap();
         assert_ne!(read("https-cert.pem"), cert);
         assert_eq!(read(AUTHORITY_CERT), authority);
         assert!(serde_json::from_str::<Made>(&read(MADE)).unwrap().addresses.contains(&LAN));
+    }
+
+    #[test]
+    fn it_is_renewed_by_the_same_authority_before_it_ends() {
+        let dir = tempfile::tempdir().unwrap();
+        let read = |name: &str| std::fs::read_to_string(dir.path().join(name)).unwrap();
+        let now = seconds_now();
+        let at = |day: i64| {
+            make_certificate(dir.path(), LAN, now + day * DAY).unwrap();
+            let pem = read("https-cert.pem");
+            let (_, pem) = x509_parser::pem::parse_x509_pem(pem.as_bytes()).unwrap();
+            let cert = pem.parse_x509().unwrap();
+            let (from, to) = (cert.validity().not_before.timestamp(), cert.validity().not_after.timestamp());
+            assert!(from < now + day * DAY && now + (day + 59) * DAY < to, "not good on day {day}");
+            let der = authority_der(dir.path()).unwrap();
+            let (_, authority) = x509_parser::parse_x509_certificate(&der).unwrap();
+            cert.verify_signature(Some(authority.public_key())).unwrap();
+            assert!(to <= authority.validity().not_after.timestamp());
+            (read("https-cert.pem"), read(AUTHORITY_CERT))
+        };
+        let first = at(0);
+        assert_eq!(at(336), first);
+        let second = at(338);
+        assert_ne!(second.0, first.0);
+        // Looked at every month for 18 years: always good, always from the authority the devices trust.
+        for month in 12..=216 {
+            assert_eq!(at(month * 30).1, first.1);
+        }
+        // Near its own end there is a new authority, and the certificate is from it.
+        assert_ne!(at(20 * 365 - 300).1, first.1);
+    }
+
+    #[test]
+    fn a_clock_that_was_ahead_or_behind_is_no_trouble() {
+        let dir = tempfile::tempdir().unwrap();
+        let cert = || std::fs::read_to_string(dir.path().join("https-cert.pem")).unwrap();
+        let now = seconds_now();
+        for wrong in [now + 900 * DAY, now - 3000 * DAY] {
+            make_certificate(dir.path(), LAN, wrong).unwrap();
+            let before = cert();
+            make_certificate(dir.path(), LAN, now).unwrap();
+            assert_ne!(cert(), before);
+            let made: Made = serde_json::from_slice(&std::fs::read(dir.path().join(MADE)).unwrap()).unwrap();
+            assert_eq!(made.expires, now + CERTIFICATE_LASTS);
+        }
     }
 
     #[test]
@@ -373,10 +448,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let cert = dir.path().join("https-cert.pem");
         std::fs::write(&cert, "by hand").unwrap();
-        make_certificate(dir.path(), LAN).unwrap();
+        make_certificate(dir.path(), LAN, seconds_now()).unwrap();
         assert_eq!(std::fs::read_to_string(&cert).unwrap(), "by hand");
         std::fs::write(dir.path().join(FETCHED), "").unwrap();
-        make_certificate(dir.path(), LAN).unwrap();
+        make_certificate(dir.path(), LAN, seconds_now()).unwrap();
         assert!(std::fs::read_to_string(&cert).unwrap().contains("BEGIN CERTIFICATE"));
     }
 

@@ -285,15 +285,23 @@ main() {
   remove_old
   local ip
   ip=$(ip -4 route get 192.0.2.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)
-  say "Ready: open http://${ip:-127.0.0.1}:11470 on any device of this network"
-  local config=$DATA/config/stremio-server
-  for _ in $(seq 20); do [ -s "$config/https-address.txt" ] && break; sleep 1; done
-  if [ -s "$config/https-address.txt" ]; then
-    echo "HTTPS: $(cat "$config/https-address.txt")"
-    echo "  Each browser has to trust this server once: open http://${ip:-127.0.0.1}:11470/https on it."
-    echo "  The certificate to accept there has this SHA-256 fingerprint:"
+  local config=$DATA/config/stremio-server http=http://${ip:-127.0.0.1}:11470 https='' _
+  # Announced only when the web player really answers there with the certificate of this server.
+  for _ in $(seq 20); do
+    [ ! -s "$config/https-address.txt" ] || https=$(cat "$config/https-address.txt")
+    [ -z "$https" ] || ! curl -fs --noproxy '*' --cacert "$config/https-ca-cert.pem" -o /dev/null "$https/web/" || break
+    https=''
+    sleep 1
+  done
+  if [ -n "$https" ]; then
+    say "Ready. The web player is at $https"
+    echo "The first time on each computer or phone, open $http/https and install the certificate"
+    echo "of this server; after that the address above opens without warnings. The apps do not need it."
+    echo "Its SHA-256 fingerprint is"
     echo "  $(openssl x509 -in "$config/https-ca-cert.pem" -noout -fingerprint -sha256 | sed 's/.*=//')"
+    echo "Browsers that take no certificates, as in TVs: $http"
   else
+    say "Ready. The web player is at $http"
     warn "HTTPS did not start; http works. The reason is in: journalctl -u $SVC"
   fi
   if [ $REBOOT = 1 ]; then echo "Restart this computer once, for the NVIDIA driver to start working."; fi

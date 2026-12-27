@@ -135,7 +135,7 @@ Windows 10 (1809) or 11, 64 bits. Download `krikasplayer-central-server-…-wind
 
 ### ▶️ Open it
 
-Go to `http://<address of that computer>:11470` on any device of the network; the Linux installer prints the address. In the apps, use the search in the streaming settings. Running the installer again updates or repairs, keeping the cache and the settings.
+Both installers show the address of the web player at the end: `https://<address of that computer>:12470`. The first time on each computer or phone, install the certificate of the server, as [below](#-trust-the-https-address); `http://<address of that computer>:11470` works without it. In the apps, use the search in the streaming settings. Running the installer again updates or repairs, keeping the cache and the settings.
 
 ### 🔁 Coming from version 1.0.9 or older
 
@@ -162,6 +162,8 @@ Each server has its own certificate authority, made on that computer when it is 
 | Other computers and phones | Open `http://<address>:11470/https` once and follow the page. Compare the fingerprint with the one the installer shows |
 | TV browsers that take no certificates | Use the `http` address |
 
+How an app gets and keeps the authority of a server is in [docs/https-for-apps.md](docs/https-for-apps.md).
+
 ## 🤖 What is automatic
 
 | | |
@@ -169,7 +171,7 @@ Each server has its own certificate authority, made on that computer when it is 
 | **Address** | Found at each start, never written in a file by hand. |
 | **Graphics card** | Intel, AMD (VAAPI) and NVIDIA (NVENC) on Linux; NVIDIA, Intel and AMD on Windows. Each encoder is tried before it is used; without one, the processor converts the video. |
 | **Drivers** | Linux: installed from the distribution's packages. Windows: looked for in Windows Update when the card has none. A new NVIDIA driver on Linux needs one restart, and with Secure Boot on the system may ask to enroll a key. |
-| **HTTPS (port 12470)** | The server makes its own certificate and renews it. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
+| **HTTPS (port 12470)** | The server makes its own certificate, renews it 60 days before it ends and makes another when the address of the computer changes, without stopping and with nothing to do on the devices. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
 | **Cache** | 50 GB on a new installation, never more than half of the free disk. Change it in Server Config. |
 | **Updates** | Server Config shows when there is a new version and installs it on request, once nothing is playing. Installing them by itself is off by default; it waits for 10 minutes without anyone watching. |
 | **FFmpeg** | Linux: downloaded by the installer. Windows: included. |
