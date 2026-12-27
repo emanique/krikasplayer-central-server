@@ -1,5 +1,6 @@
 ﻿# Run by the installer, as administrator: everything that is not copying files.
-param([switch]$Subtitles, [switch]$Drivers, [switch]$Stop, [switch]$Remove)
+param([switch]$Subtitles, [switch]$Drivers, [switch]$Stop, [switch]$Remove,
+  [switch]$Restart, [switch]$Pause, [switch]$Resume)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -9,13 +10,14 @@ $data = Join-Path $env:ProgramData 'KriKas Player Central Server'
 $url = 'http://127.0.0.1:11470'
 $authority = "$data\config\stremio-server\https-ca-cert.pem"
 $repo = 'emanique/krikasplayer-central-server'
+$tray = "$app\krikasplayer-tray.exe"
 
-function Stop-Server {
+function Stop-Server([switch]$KeepIcon) {
   # Disabled first, or the repeating trigger starts it again while files are being replaced.
   Disable-ScheduledTask $task -ErrorAction SilentlyContinue | Out-Null
   Stop-ScheduledTask $task -ErrorAction SilentlyContinue
   # Only what was started from this folder: a Stremio on this computer is left alone.
-  Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$app\") } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith("$app\") -and -not ($KeepIcon -and $_.Path -eq $tray) } | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep 1
 }
 
@@ -40,11 +42,30 @@ function Get-Fingerprint($certificate) {
   [BitConverter]::ToString($sha.ComputeHash($certificate.RawData)) -replace '-', ':'
 }
 
+function Wait-Server {
+  for ($n = 0; ; $n++) {
+    try { [void](Invoke-WebRequest -UseBasicParsing "$url/settings" -TimeoutSec 5); break } catch { if ($n -ge 60) { throw 'the server did not start' }; Start-Sleep 1 }
+  }
+}
+
 if ($Stop) { Stop-Server; exit 0 }
+# Asked for in the icon next to the clock. A paused server stays stopped, also after Windows restarts.
+if ($Restart -or $Pause -or $Resume) {
+  try {
+    if (-not $Resume) { Stop-Server -KeepIcon }
+    if (-not $Pause) {
+      Enable-ScheduledTask $task | Out-Null
+      Start-ScheduledTask $task
+      Wait-Server
+    }
+    exit 0
+  } catch { exit 1 }
+}
 if ($Remove) {
   Stop-Server
   Remove-Trust
   Unregister-ScheduledTask $task -Confirm:$false -ErrorAction SilentlyContinue
+  Unregister-ScheduledTask "$task icon" -Confirm:$false -ErrorAction SilentlyContinue
   Unregister-ScheduledTask "$task update" -Confirm:$false -ErrorAction SilentlyContinue
   Get-NetFirewallRule -Group $task -ErrorAction SilentlyContinue | Remove-NetFirewallRule
   exit 0
@@ -157,9 +178,7 @@ function Install-Server {
       -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 8) -MultipleInstances IgnoreNew) | Out-Null
   }
   Start-ScheduledTask $task
-  for ($n = 0; ; $n++) {
-    try { [void](Invoke-WebRequest -UseBasicParsing "$url/settings" -TimeoutSec 5); break } catch { if ($n -ge 60) { throw 'the server did not start' }; Start-Sleep 1 }
-  }
+  Wait-Server
   if ($first) {
     # 50 GB of cache, never more than half of the free disk, in whole GB (the server's own rule).
     $free = (Get-PSDrive ([IO.Path]::GetPathRoot($data).Substring(0, 1))).Free
@@ -167,6 +186,15 @@ function Install-Server {
     $body = @{ cacheSize = $size; proxyStreamsEnabled = $true; btMaxConnections = 400 } | ConvertTo-Json
     [void](Invoke-WebRequest -UseBasicParsing -Method Post "$url/settings" -ContentType 'application/json' -Body $body)
   }
+}
+
+# The icon next to the clock, for whoever signs in. A task, and not the usual registry key, because it
+# also brings the icon back after an update, which runs without anyone's desktop.
+function Install-Icon {
+  Register-ScheduledTask "$task icon" -Force -Action (New-ScheduledTaskAction -Execute $tray) -Trigger (New-ScheduledTaskTrigger -AtLogOn) `
+    -Principal (New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Limited) `
+    -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances Parallel) | Out-Null
+  Start-ScheduledTask "$task icon"
 }
 
 New-Item -ItemType Directory -Force $data | Out-Null
@@ -185,6 +213,7 @@ $failed = $false
     for ($n = 0; $n -lt 20 -and -not (Test-Path $address); $n++) { Start-Sleep 1 }
     if (Test-Path $address) { "HTTPS: $(Get-Content $address)" } else { 'HTTPS did not start; http works' }
     if (Test-Path $authority) { try { Add-Trust } catch { "The HTTPS authority was not added to this computer: $_" } }
+    try { Install-Icon } catch { "Icon: $_" }
     'Ready'
   } catch { "FAILED: $_"; $script:failed = $true }
 } *>&1 | Out-File -Encoding utf8 $log

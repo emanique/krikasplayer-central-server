@@ -51,6 +51,10 @@ $env:CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS = "--remap-path-prefix=$env:U
 $env:STREMIO_SERVER_VERSION = $version
 Push-Location server; try { Run cargo build --release --locked -p server --bin server } finally { Pop-Location }
 
+Step 'Icon next to the clock'
+Run "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize /codepage:65001 /target:winexe "/out:$Work\krikasplayer-tray.exe" `
+  /win32icon:server\icons\app.ico '/resource:server\icons\icon_48.png,icon.png' /r:System.Web.Extensions.dll packaging\windows\tray\Tray.cs
+
 Step 'whisper.cpp'
 if (-not (Test-Path "$Work\whisper.cpp")) {
   Run git init -q "$Work\whisper.cpp"
@@ -75,7 +79,7 @@ $name = "krikasplayer-central-server-$version"
 $out = "$Work\package"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force "$out\subtitles\whisper\bin", "$out\tools\ffmpeg\bin" | Out-Null
-Copy-Item "$Work\target\release\server.exe" $out
+Copy-Item "$Work\target\release\server.exe", "$Work\krikasplayer-tray.exe" $out
 Run tar -xzf "dist\$name-linux-x86_64.tar.gz" -C $Work "$name-linux-x86_64/web" "$name-linux-x86_64/licenses"
 Move-Item "$Work\$name-linux-x86_64\web", "$Work\$name-linux-x86_64\licenses" $out
 # The C++ libraries inside server.exe.

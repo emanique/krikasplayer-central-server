@@ -137,6 +137,8 @@ Windows 10 (1809) or 11, 64 bits. Download `krikasplayer-central-server-…-wind
 
 Both installers show the address of the web player at the end: `https://<address of that computer>:12470`. The first time on each computer or phone, install the certificate of the server, as [below](#-trust-the-https-address); `http://<address of that computer>:11470` works without it. In the apps, use the search in the streaming settings. Running the installer again updates or repairs, keeping the cache and the settings.
 
+On Windows, the server has an icon next to the clock (Windows may keep it behind the **^** arrow). Its menu opens the web player, the dashboard, the IPTV lists and the settings, tells when there is a new version, and restarts, stops or starts the server.
+
 ### 🔁 Coming from version 1.0.9 or older
 
 The server had another name then. Run this installer on the same computer: it takes over the films, the settings and the models of the old server, and then removes it. The address and the ports stay the same, so films, lists and subtitles keep working in the apps. Accounts start again on this server: create them in the web player.

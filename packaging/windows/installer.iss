@@ -33,6 +33,8 @@ pt.Open=Abrir o web player
 en.Open=Open the web player
 pt.Ready=O web player está em:%n%n%1%n%nNeste computador abre sem avisos. Em cada um dos outros, instale primeiro o certificado deste servidor, uma só vez, em:%n%n%2%n%nAs apps não precisam deste passo.
 en.Ready=The web player is at:%n%n%1%n%nOn this computer it opens without warnings. On each of the others, first install the certificate of this server, only once, from:%n%n%2%n%nThe apps do not need this step.
+pt.Icon=KriKas Player Central Server (ícone junto ao relógio)
+en.Icon=KriKas Player Central Server (icon next to the clock)
 pt.Purge=Apagar também os filmes em cache e as definições?
 en.Purge=Delete the cached films and the settings too?
 pt.Failed=O servidor não ficou a funcionar. Os detalhes estão em %1
@@ -53,6 +55,7 @@ Source: "{#Package}\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinst
 
 [Icons]
 Name: "{autoprograms}\KriKas Player Central Server"; Filename: "https://127.0.0.1:12470/"
+Name: "{autoprograms}\{cm:Icon}"; Filename: "{app}\krikasplayer-tray.exe"
 
 [Run]
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:Working}"; Flags: waituntilterminated
