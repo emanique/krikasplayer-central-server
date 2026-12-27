@@ -211,7 +211,9 @@ Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sud
 
 ## 📄 Licence
 
-`server/` and `core/` are MIT, `web/` is GPL-2.0; [web/CHANGES.md](web/CHANGES.md) says what was changed from the original web player. Every component and its source is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md).
+`server/` and `core/` are MIT, `web/` is GPL-2.0; [web/CHANGES.md](web/CHANGES.md) says what was changed from the original web player. Every component and its source is in [packaging/THIRD-PARTY.md](packaging/THIRD-PARTY.md), and the packages bring the licence texts in the `licenses` folder.
+
+<a href="https://slint.dev"><img src=".github/readme/made-with-slint.png" alt="Made with Slint" height="80"></a>
 
 ---
 

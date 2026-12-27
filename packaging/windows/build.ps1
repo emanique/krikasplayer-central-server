@@ -78,6 +78,9 @@ New-Item -ItemType Directory -Force "$out\subtitles\whisper\bin", "$out\tools\ff
 Copy-Item "$Work\target\release\server.exe" $out
 Run tar -xzf "dist\$name-linux-x86_64.tar.gz" -C $Work "$name-linux-x86_64/web" "$name-linux-x86_64/licenses"
 Move-Item "$Work\$name-linux-x86_64\web", "$Work\$name-linux-x86_64\licenses" $out
+# The C++ libraries inside server.exe.
+Get-ChildItem "$VcpkgInstalled\$Triplet\share\*\copyright" | Where-Object { $_.Directory.Name -notlike 'vcpkg-*' } |
+  ForEach-Object { Copy-Item $_ "$out\licenses\$($_.Directory.Name).txt" }
 Copy-Item subtitles\*.py "$out\subtitles"
 Get-ChildItem "$Work\whisper-build" -Recurse -Include whisper-cli.exe, whisper-server.exe, *.dll | Copy-Item -Destination "$out\subtitles\whisper\bin"
 $f = "jellyfin-ffmpeg_$($pins.FFMPEG_VERSION)_portable_win64-clang-gpl.zip"

@@ -97,7 +97,9 @@ cp core/LICENSE.md "$OUT/licenses/stremio-core.md"
 cp "$WORK/whisper.cpp/LICENSE" "$OUT/licenses/whisper.cpp.txt"
 cp packaging/THIRD-PARTY.md "$OUT/licenses/"
 cp web/src/icons/LICENSE.md "$OUT/licenses/icons.md"
-cp web/assets/fonts/*-OFL.txt "$OUT/licenses/"
+cp web/assets/fonts/*-OFL.txt packaging/licenses/* "$OUT/licenses/"
+cp server/bindings/async-rar/vendor/unrar/license.txt "$OUT/licenses/unrar.txt"
+node packaging/library-licenses.mjs "$OUT/licenses/libraries.txt"
 tar -C "$WORK" --owner=0 --group=0 -czf "dist/$NAME.tar.gz" "$NAME"
 (cd dist && sha256sum "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
 ls -la dist
