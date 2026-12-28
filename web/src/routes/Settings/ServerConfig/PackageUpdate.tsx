@@ -7,8 +7,15 @@ import styles from './ServerConfig.less';
 type Update = { supported: boolean, current: string, latest?: string | null, available?: boolean, state?: string | null };
 
 const describe = (update: Update) => {
-    if (update.state === 'requested' || update.state === 'waiting') {
-        return 'Pedida: instala quando ninguém estiver a ver nem a fazer legendas.';
+    if (update.state === 'requested') {
+        return 'Pedida: começa dentro de um minuto.';
+    }
+    if (update.state === 'waiting') {
+        return `A versão ${update.latest} instala-se sozinha quando ninguém estiver a ver. Para não esperar, carregue em Atualizar.`;
+    }
+    if (update.state?.startsWith('downloading')) {
+        const done = update.state.split(' ')[1];
+        return `A descarregar a versão ${update.latest}${done ? `: ${done}%` : ''}. O servidor continua a funcionar.`;
     }
     if (update.state === 'installing') {
         return 'A instalar. O servidor volta dentro de alguns minutos.';
@@ -35,7 +42,7 @@ const PackageUpdate = ({ base }: { base: string }) => {
 
     useEffect(() => {
         refresh();
-        const timer = setInterval(refresh, 10000);
+        const timer = setInterval(refresh, 5000);
         return () => clearInterval(timer);
     }, [refresh]);
 
@@ -48,7 +55,7 @@ const PackageUpdate = ({ base }: { base: string }) => {
 
     if (!update?.supported) return null;
 
-    const busy = update.state === 'requested' || update.state === 'waiting' || update.state === 'installing';
+    const busy = update.state === 'requested' || update.state === 'installing' || update.state?.startsWith('downloading');
     return (
         <React.Fragment>
             <Group>
@@ -61,7 +68,7 @@ const PackageUpdate = ({ base }: { base: string }) => {
                     <div className={styles['overlay']} onClick={() => setAsking(false)}>
                         <div className={styles['dialog']} onClick={(e) => e.stopPropagation()}>
                             <div className={styles['dialog-title']}>{`Atualizar para ${update.latest}?`}</div>
-                            <p className={styles['dialog-text']}>A cache e as definições ficam. A instalação espera que ninguém esteja a ver e o servidor fica parado alguns minutos.</p>
+                            <p className={styles['dialog-text']}>A cache e as definições ficam. Começa já, mesmo que alguém esteja a ver ou a fazer legendas: o vídeo pára e o servidor volta dentro de alguns minutos.</p>
                             <div className={styles['dialog-actions']}>
                                 <RowButton label={'Cancelar'} onClick={() => setAsking(false)} />
                                 <RowButton label={'Atualizar'} variant={'primary'} onClick={install} />

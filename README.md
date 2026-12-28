@@ -38,7 +38,7 @@
 | 📌 **Cache you control** | Pin the films to keep; what is being watched is never deleted |
 | 👤 **Accounts of the house** | Accounts, profiles with PIN, library and add-ons are kept on this server. No account anywhere else |
 | 🔒 **HTTPS by itself** | Makes and renews its own certificate, `krikasplayer.rock`, without asking any service |
-| ⬆️ **Updates** | On request or automatic, waiting until nobody is watching |
+| ⬆️ **Updates** | On request, starting at once, or automatic, waiting until nobody is watching |
 
 ## 🧰 Add-ons that come with the server
 

@@ -89,11 +89,11 @@ fn is_busy(status: &std::path::Path) -> bool {
         .is_ok_and(|t| t.elapsed().is_ok_and(|e| e < Duration::from_secs(8 * 3600)));
     recent
         && std::fs::read_to_string(status)
-            .is_ok_and(|s| matches!(s.trim(), "waiting" | "installing"))
+            .is_ok_and(|s| matches!(s.split_whitespace().next(), Some("waiting" | "downloading" | "installing")))
 }
 
 /// With automatic updates switched on, asks for each new version. The updater then waits until
-/// nobody has watched for a while, and installs it the same way as the button does.
+/// nobody has watched for a while. The button does not wait.
 pub async fn run_automatic(state: AppState) {
     let mut looked: Option<Instant> = None;
     loop {
