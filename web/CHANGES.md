@@ -108,7 +108,7 @@ file says so, with the date of the change, at its top.
 - `src/components/FloatingNavBar/FloatingNavBar.less` (2026-12-24)
 - `src/components/FloatingNavBar/LogoPill.tsx` (2026-12-24)
 - `src/components/FloatingNavBar/PillMenu.tsx` (2026-12-24)
-- `src/components/LibItem/LibItem.js` (2026-12-24)
+- `src/components/LibItem/LibItem.js` (2026-12-28)
 - `src/components/Links/Links.less` (2026-12-24)
 - `src/components/LiveTvContinueWatchingItem/LiveTvContinueWatchingItem.less` (2026-12-24)
 - `src/components/MainNavBars/MainNavBars.less` (2026-12-24)
@@ -173,7 +173,7 @@ file says so, with the date of the change, at its top.
 - `src/routes/Details/Streams/Streams.less` (2026-12-24)
 - `src/routes/Details/Streams/useStreamsByAddon.ts` (2026-12-27)
 - `src/routes/Details/Videos/Search.less` (2026-12-24)
-- `src/routes/Details/usePrimaryAction.ts` (2026-12-24)
+- `src/routes/Details/usePrimaryAction.ts` (2026-12-28)
 - `src/routes/Details/variables.less` (2026-12-24)
 - `src/routes/Discover/Guide/Guide.less` (2026-12-24)
 - `src/routes/Discover/useSelectableInputs.js` (2026-12-27)
@@ -194,7 +194,7 @@ file says so, with the date of the change, at its top.
 - `src/routes/Player/ControlBar/styles.less` (2026-12-24)
 - `src/routes/Player/Error/styles.less` (2026-12-24)
 - `src/routes/Player/Indicator/Indicator.less` (2026-12-24)
-- `src/routes/Player/Player.js` (2026-12-24)
+- `src/routes/Player/Player.js` (2026-12-28)
 - `src/routes/Player/Stepper/Stepper.less` (2026-12-24)
 - `src/routes/Player/SubtitlesMenu/LiveSync/LiveSync.less` (2026-12-24)
 - `src/routes/Player/SubtitlesMenu/SyncButton/SyncButton.less` (2026-12-24)
@@ -285,6 +285,7 @@ file says so, with the date of the change, at its top.
 - `src/common/appName.js`
 - `src/common/cachedSource.ts`
 - `src/common/krikasTexts.js`
+- `src/common/lastSource.ts`
 - `src/common/useResume.ts`
 - `src/icons/LICENSE.md`
 - `src/icons/icons.json`

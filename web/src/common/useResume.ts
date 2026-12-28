@@ -4,6 +4,7 @@ import { toPath } from 'stremio-router';
 import { useCore } from 'stremio/core';
 import useProfile from 'stremio/common/useProfile';
 import { cachedHref, preferCached } from './cachedSource';
+import { lastHref, titleOf } from './lastSource';
 
 type Title = {
     type: string,
@@ -14,13 +15,14 @@ type Title = {
 };
 
 /**
- * Opens the link of a remembered source, or the source of the same video that the server has in its cache.
+ * Opens the source played last with this account on any device, or else the link of the one remembered
+ * here. When the server has more of another source of the same video in its cache, opens that one.
  * A title started on another device has no remembered source here: it is given as a Title.
  */
 const useResume = () => {
     const core = useCore();
     const navigate = useNavigate();
-    const { settings } = useProfile();
+    const { auth, settings } = useProfile();
     const opening = useRef(false);
 
     return useCallback(async (from: string | Title) => {
@@ -31,8 +33,10 @@ const useResume = () => {
         opening.current = true;
         const page = window.location.hash;
         const server = settings.streamingServerUrl;
-        const found = typeof from === 'string' ?
-            await preferCached(from, server, core.transport)
+        const last = await lastHref(auth?.key, typeof from === 'string' ? titleOf(from) : from);
+        const remembered = last ?? (typeof from === 'string' ? from : null);
+        const found = remembered !== null ?
+            await preferCached(remembered, server, core.transport)
             :
             await cachedHref(server, from.type, from.id, from.videoId, core.transport) ?? from.otherwise;
         opening.current = false;
@@ -40,7 +44,7 @@ const useResume = () => {
         if (window.location.hash === page) {
             navigate(toPath(found));
         }
-    }, [core, navigate, settings.streamingServerUrl]);
+    }, [core, navigate, auth?.key, settings.streamingServerUrl]);
 };
 
 export default useResume;

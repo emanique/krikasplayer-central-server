@@ -1,5 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
-// Changed for KriKas Player, 2026-12-27.
+// Changed for KriKas Player, 2026-12-28.
 
 const React = require('react');
 const { useNavigateWithOrigin } = require('stremio-router');
@@ -16,8 +16,8 @@ const LibItem = ({ _id, removable, notifications, watched, detailsVideosFirst, .
     const core = useCore();
     const detailsHref = React.useMemo(() => getMetaDetailsHref(props.deepLinks, detailsVideosFirst), [props.deepLinks, detailsVideosFirst]);
     const playerHref = props.deepLinks && typeof props.deepLinks.player === 'string' ? props.deepLinks.player : null;
-    // A film started on another device has no source here: the server is asked for it.
-    const startedElsewhere = playerHref === null && props.progress > 0 && typeof _id === 'string' && _id.startsWith('tt') && typeof props.type === 'string' && typeof detailsHref === 'string';
+    // A title started on another device has no source here: the account and the server are asked for it.
+    const startedElsewhere = playerHref === null && props.progress > 0 && typeof _id === 'string' && typeof props.type === 'string' && typeof detailsHref === 'string';
     const canPlay = playerHref !== null || startedElsewhere;
     const videoId = props.state?.videoId ?? _id;
     const play = React.useCallback(() => {

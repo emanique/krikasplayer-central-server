@@ -1,5 +1,5 @@
 // Copyright (C) 2017-2023 Smart code 203358507
-// Changed for KriKas Player, 2026-12-27.
+// Changed for KriKas Player, 2026-12-28.
 
 const React = require('react');
 const { useParams, useNavigate } = require('react-router');
@@ -10,6 +10,7 @@ const { useTranslation } = require('react-i18next');
 const { default: useRouteFocused } = require('stremio/common/useRouteFocused');
 const { default: useDownloads } = require('stremio/common/useDownloads');
 const { default: useOnline } = require('stremio/common/useOnline');
+const { saveLastSource } = require('stremio/common/lastSource');
 const { useCore } = require('stremio/core');
 const { useServices, useGamepad } = require('stremio/services');
 const { useContentGamepadNavigation } = require('stremio/services/GamepadNavigation');
@@ -625,6 +626,17 @@ const Player = () => {
         const timeout = setTimeout(() => setTorrentMetadataTimedOutFor(player.selected), TORRENT_METADATA_TIMEOUT_MS);
         return () => clearTimeout(timeout);
     }, [player.selected, waitingForTorrentEpisode]);
+
+    // Only a source that plays: Continue Watching opens it on the other devices.
+    const isPlaying = video.state.loaded === true;
+    React.useEffect(() => {
+        const { stream, streamTransportUrl, metaTransportUrl, type, id, videoId } = urlParams;
+        const link = [stream, streamTransportUrl, metaTransportUrl, type, id, videoId];
+        const selected = player.selected;
+        if (isPlaying && profile.auth?.key && selected?.streamRequest?.path?.id === videoId && link.every((part) => typeof part === 'string')) {
+            saveLastSource(profile.auth.key, link.map(encodeURIComponent).join('/'), selected.stream, streamTransportUrl);
+        }
+    }, [isPlaying, urlParams, player.selected?.streamRequest?.path?.id, profile.auth?.key]);
 
     React.useEffect(() => {
         setError(null);

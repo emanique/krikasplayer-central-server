@@ -1,11 +1,12 @@
 // Copyright (C) 2017-2026 Smart code 203358507
-// Changed for KriKas Player, 2026-12-27.
+// Changed for KriKas Player, 2026-12-28.
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModelState, useProfile } from 'stremio/common';
 import { useCore } from 'stremio/core';
 import { cachedHref } from 'stremio/common/cachedSource';
+import { lastHref } from 'stremio/common/lastSource';
 import useResume from 'stremio/common/useResume';
 import type { PrimaryAction } from './Actions';
 import useStreamPlay from './Streams/useStreamPlay';
@@ -43,8 +44,8 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
     // A film has no list of videos: it is its own.
     const film = video === null && metaItem !== null && metaItem.videos.length === 0 ? metaItem.id : null;
     const videoId = video?.id ?? film;
-    // Started on another device: this one has no source to resume, but the server may have it.
-    const startedElsewhere = videoId !== null && (film !== null ? resumeHref : lastUsed) === null && metaItem?.id.startsWith('tt') === true &&
+    // Started on another device: this one has no source to resume, but the account or the server may have it.
+    const startedElsewhere = videoId !== null && (film !== null ? resumeHref : lastUsed) === null && metaItem !== null &&
         profile.settings.playerType === null && getMinutesLeft(libraryItem, videoId) !== null ? videoId : null;
     const [found, setFound] = useState<{ videoId: string, href: string } | null>(null);
     useEffect(() => {
@@ -53,12 +54,14 @@ const usePrimaryAction = (metaItem: MetaItemMetaDetails | null, video: Video | n
         }
 
         let wanted = true;
-        cachedHref(profile.settings.streamingServerUrl, metaItem.type, metaItem.id, startedElsewhere, core.transport)
+        const { type, id } = metaItem;
+        lastHref(profile.auth?.key, { type, id, videoId: startedElsewhere })
+            .then((href) => href ?? cachedHref(profile.settings.streamingServerUrl, type, id, startedElsewhere, core.transport))
             .then((href) => wanted && setFound(href !== null ? { videoId: startedElsewhere, href } : null));
         return () => {
             wanted = false;
         };
-    }, [startedElsewhere, metaItem?.type, metaItem?.id, profile.settings.streamingServerUrl, core]);
+    }, [startedElsewhere, metaItem?.type, metaItem?.id, profile.auth?.key, profile.settings.streamingServerUrl, core]);
 
     return useMemo(() => {
         const current = metaItem?.videos.find((video) => video.id === libraryItem?.state.video_id) ?? null;
