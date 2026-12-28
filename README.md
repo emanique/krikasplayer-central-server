@@ -51,14 +51,14 @@ The central server brings its own add-ons. The apps and the web player ask it wh
 | 📡 **IPTV** | The live channels of your own lists, with their programme guide | Discover, with one entry for each list and its groups as a filter |
 
 <details>
-<summary><b>📡 More about IPTV</b> (central server 1.0.9 or newer)</summary>
+<summary><b>📡 More about IPTV</b></summary>
 
 - **Your lists:** an M3U link, an M3U file or an Xtream account. The guide comes with the list, or from an XMLTV address of your choice.
 - **Your order:** hide groups or channels, rename them and put the favourites first.
 - **Private:** the address and the account stay on the server. The players only ever talk to it.
 - **One connection for each channel:** several people on the same channel count as one for the provider, and the connection closes soon after the last one leaves.
 - **Original quality:** the channel is only converted when the player cannot show it as it comes.
-- **Where to set it up:** in the web player, **Settings → Server Config → IPTV**. After that you can watch in all the apps, from Windows 1.1.4 and Android 1.3.5 on.
+- **Where to set it up:** in the web player, **Settings → Server Config → IPTV**. After that you can watch in all the apps.
 
 No channels or lists are included: a new installation starts empty.
 
@@ -66,7 +66,7 @@ No channels or lists are included: a new installation starts empty.
 
 ## 🧩 The KriKas Player ecosystem
 
-Five repositories, one system. The apps are being moved to these repositories, one after the other. Each app works alone with the server it has inside, or together with the central server of the house. The highlighted box is this repository.
+Five repositories, one system. Each app works alone with the server it has inside, or together with the central server of the house. The highlighted box is this repository.
 
 ```mermaid
 flowchart TB
@@ -110,7 +110,8 @@ Solid lines are used while you watch; dotted lines are code shared when each pro
 | Works without a central server | ✅ | ✅ | ✅ | |
 | Finds the central server on the network | ✅ | ✅ | ✅ | comes from it |
 | MyPlaylist: the films the server keeps, in every account | ✅ | ✅ | ✅ | ✅ |
-| Continue Watching uses the source the server already has | ✅ | ✅ | ✅ | ✅ |
+| Continue Watching: same source and same minute on any screen of the account | ✅ | ✅ | ✅ | ✅ |
+| Accounts and profiles kept by your own server | ✅ | ✅ | ✅ | ✅ |
 | Live TV with programme guide (IPTV) | ✅ | ✅ | ✅ | ✅ |
 | Installs the add-ons of the server by itself | ✅ | ✅ | ✅ | ✅ |
 | Server Config: dashboard, cache and settings | ✅ | ✅ | ✅ | ✅ |
@@ -121,23 +122,43 @@ Solid lines are used while you watch; dotted lines are code shared when each pro
 
 ## 🚀 Install
 
-### 🐧 Linux
+Install it on one computer of the house that stays on. The other devices only need a browser or one of the apps.
 
-Ubuntu 22.04 or newer (tested on 22.04 and 24.04). Debian 12 or newer and systems based on either should work. 64-bit Intel or AMD.
+| | You need |
+| --- | --- |
+| 🐧 **Linux** | Ubuntu 22.04 or newer (tested on 22.04 and 24.04). Debian 12 or newer and systems based on either should work. 64-bit Intel or AMD |
+| 🪟 **Windows** | Windows 10 (1809) or 11, 64 bits, and an administrator account |
+| **Both** | Internet during the installation, and ports 11470 and 12470 free |
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/emanique/krikasplayer-central-server/main/packaging/linux/install.sh | sudo bash
-```
+### 🐧 Install on Linux
 
-### 🪟 Windows
+1. Open a terminal on that computer and run:
 
-Windows 10 (1809) or 11, 64 bits. Download `krikasplayer-central-server-…-windows-x86_64.exe` from [Releases](https://github.com/emanique/krikasplayer-central-server/releases/latest) and run it. The installer is not signed, so Windows SmartScreen asks for confirmation.
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/emanique/krikasplayer-central-server/main/packaging/linux/install.sh | sudo bash
+   ```
 
-### ▶️ Open it
+2. Wait for **Ready**. The first time takes a few minutes, because about 900 MB are downloaded for the subtitles. To leave them out, end the command with `sudo bash -s -- --no-subtitles`.
+3. Write down the address it shows, and restart the computer if it asks you to (only with a new NVIDIA driver).
 
-Both installers show the address of the web player at the end: `https://<address of that computer>:12470`. The first time on each computer or phone, install the certificate of the server, as [below](#-trust-the-https-address); `http://<address of that computer>:11470` works without it. In the apps, use the search in the streaming settings. Running the installer again updates or repairs, keeping the cache and the settings.
+### 🪟 Install on Windows
 
-On Windows, the server has an icon next to the clock (Windows may keep it behind the **^** arrow). Its menu opens the web player, the dashboard, the IPTV lists and the settings, tells when there is a new version, and restarts, stops or starts the server.
+1. Download `krikasplayer-central-server-…-windows-x86_64.exe` from [Releases](https://github.com/emanique/krikasplayer-central-server/releases/latest).
+2. Run it. The installer is not signed: if Windows SmartScreen shows a warning, choose **More info → Run anyway**. Then accept the administrator request.
+3. Choose whether you want the Portuguese subtitles (about 900 MB) and the search for a graphics driver, and press **Install**.
+4. The last page shows the address of the web player. Leave **Open the web player** ticked to open it.
+
+The server starts with the computer. It has an icon next to the clock (Windows may keep it behind the **^** arrow): its menu opens the web player, the dashboard, the IPTV lists and the settings, tells when there is a new version, and restarts, stops or starts the server.
+
+### ▶️ The first time
+
+1. Open `https://<address of that computer>:12470` in a browser. On the other computers and phones, install the certificate of the server first, only once, as [below](#-trust-the-https-address). `http://<address of that computer>:11470` works without it.
+2. Choose **Create an account**.
+3. In the apps, search for the server in the streaming settings. They need no certificate step.
+
+### ⬆️ Update or repair
+
+Use **Server Config** when it says there is a new version, or run the installer again. The films, the accounts and the settings stay.
 
 ### 🔁 Coming from version 1.0.9 or older
 
@@ -166,6 +187,55 @@ Each server has its own certificate authority, made on that computer when it is 
 
 How an app gets and keeps the authority of a server is in [docs/https-for-apps.md](docs/https-for-apps.md).
 
+## 🗑️ Uninstall
+
+You choose whether to keep the data. **The data is the films in the cache, the accounts with their libraries, the IPTV lists and the settings.** Keep it if you mean to install again; once deleted, it cannot be recovered.
+
+### 🐧 Uninstall on Linux
+
+| | Command |
+| --- | --- |
+| Remove the server, **keep the data** | `sudo /opt/krikasplayer-central-server/uninstall.sh` |
+| Remove the server **and delete the data** | `sudo /opt/krikasplayer-central-server/uninstall.sh --purge` |
+
+If you kept the data and want to delete it later:
+
+```bash
+sudo rm -rf /var/lib/krikasplayer-central-server /etc/default/krikasplayer-central-server
+```
+
+The system packages and graphics drivers stay, because other programs may use them. So do the firewall rules. If you use `ufw`, this closes the ports again:
+
+```bash
+for p in 11470/tcp 12470/tcp 42000:42010/tcp 42000:42010/udp; do sudo ufw delete allow $p; done
+```
+
+### 🪟 Uninstall on Windows
+
+1. Open **Settings → Apps** (**Installed apps** on Windows 11), find **KriKas Player Central Server** and choose **Uninstall**.
+2. At the end it asks **Delete the cached films and the settings too?** **No** keeps the data, **Yes** deletes it, accounts included.
+
+The service, the icon next to the clock, the firewall rules and the certificate of the server on that computer are removed as well. If you kept the data and want to delete it later, delete the folder `C:\ProgramData\KriKas Player Central Server`.
+
+### 📱 On the other devices
+
+The apps go on working with the server they have inside: choose it again in the streaming settings. If you installed the certificate on a computer or phone, you can remove it from the trusted certificates of that device; its name starts with **KriKas Player**.
+
+<details>
+<summary><b>🇵🇹 Instalar e desinstalar, em português</b></summary>
+
+**Instalar no Linux:** abra um terminal e corra o comando de [Install on Linux](#-install-on-linux). No fim aparece o endereço do web player.
+
+**Instalar no Windows:** descarregue o `.exe` em [Releases](https://github.com/emanique/krikasplayer-central-server/releases/latest) e abra-o. Se o SmartScreen avisar, escolha **Mais informações → Executar mesmo assim**. A última página mostra o endereço do web player.
+
+**Primeira vez:** abra o endereço, escolha criar conta e, nas apps, procure o servidor na rede.
+
+**Desinstalar no Linux:** `sudo /opt/krikasplayer-central-server/uninstall.sh` guarda os filmes, as contas e as definições. Com `--purge` no fim, apaga tudo.
+
+**Desinstalar no Windows:** **Definições → Aplicações**, **KriKas Player Central Server**, **Desinstalar**. No fim pergunta se também quer apagar os filmes e as definições: **Não** guarda tudo, **Sim** apaga, incluindo as contas.
+
+</details>
+
 ## 🤖 What is automatic
 
 | | |
@@ -175,7 +245,7 @@ How an app gets and keeps the authority of a server is in [docs/https-for-apps.m
 | **Drivers** | Linux: installed from the distribution's packages. Windows: looked for in Windows Update when the card has none. A new NVIDIA driver on Linux needs one restart, and with Secure Boot on the system may ask to enroll a key. |
 | **HTTPS (port 12470)** | The server makes its own certificate, renews it 60 days before it ends and makes another when the address of the computer changes, without stopping and with nothing to do on the devices. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
 | **Cache** | 50 GB on a new installation, never more than half of the free disk. Change it in Server Config. |
-| **Updates** | Server Config shows when there is a new version and installs it on request, once nothing is playing. Installing them by itself is off by default; it waits for 10 minutes without anyone watching. |
+| **Updates** | Server Config shows when there is a new version and installs it on request: it starts at once, even if someone is watching, and shows how much is downloaded. Installing them by itself is off by default; it waits for 10 minutes without anyone watching. |
 | **FFmpeg** | Linux: downloaded by the installer. Windows: included. |
 | **Start** | With the computer, before anyone signs in, under an account without privileges. |
 | **Subtitles** | whisper.cpp and a translation model, both on this computer. About 900 MB are downloaded during installation, and about 1.5 GB of free memory is needed. |
@@ -183,7 +253,7 @@ How an app gets and keeps the authority of a server is in [docs/https-for-apps.m
 ## ⚙️ Options
 
 <details>
-<summary><b>Installer, service, data folders and removal</b></summary>
+<summary><b>Installer, service and data folders</b></summary>
 
 Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sudo bash -s --`).
 
@@ -197,7 +267,7 @@ Linux installer: `--no-drivers`, `--no-subtitles`, `--version X.Y.Z` (after `sud
 | Data | `/var/lib/krikasplayer-central-server` | `C:\ProgramData\KriKas Player Central Server` |
 | Service | `systemctl status krikasplayer-central-server` | starts with the computer |
 | Log | `journalctl -u krikasplayer-central-server` | |
-| Remove | `sudo /opt/krikasplayer-central-server/uninstall.sh` (`--purge` also deletes cache and settings) | Settings → Apps |
+| Remove | [Uninstall on Linux](#-uninstall-on-linux) | [Uninstall on Windows](#-uninstall-on-windows) |
 
 </details>
 
