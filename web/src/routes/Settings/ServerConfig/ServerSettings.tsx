@@ -22,7 +22,7 @@ const SECTIONS: { title: string, fields: Field[] }[] = [
     {
         title: 'Cache e reprodução',
         fields: [
-            { key: 'cacheSize', label: 'Tamanho da cache', description: 'Espaço máximo em disco para os filmes descarregados. Acima disto, apaga os mais antigos (nunca os fixados). 0 = sem cache.', kind: 'number', unit: 'GB' },
+            { key: 'cacheSize', label: 'Tamanho da cache', description: 'Espaço máximo em disco para os filmes descarregados. Acima disto, apaga os mais antigos (nunca os fixados). 0 = sem cache: o filme toca mas não fica guardado, e retoma na posição onde ficou.', kind: 'number', unit: 'GB' },
             { key: 'proxyStreamsEnabled', label: 'Proxy de streams', description: 'Os links HTTP dos addons passam pelo servidor. Necessário para o web player tocar tudo.', kind: 'bool' },
             { key: 'transcodeProfile', label: 'Perfil de transcodificação', description: 'Hardware que converte o vídeo para HLS quando o cliente não suporta o formato. Automático escolhe a melhor. Em Windows: QSV (Intel), NVENC (NVIDIA) ou AMF (AMD). Em Linux: VAAPI (Intel e AMD) ou NVENC (NVIDIA).', kind: 'select' },
             { key: 'seedingEnabled', label: 'Partilhar (seeding)', description: 'Envia aos outros peers as partes já descarregadas. Desligado poupa upload.', kind: 'bool' },

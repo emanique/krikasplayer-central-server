@@ -244,7 +244,7 @@ The apps go on working with the server they have inside: choose it again in the 
 | **Graphics card** | Intel, AMD (VAAPI) and NVIDIA (NVENC) on Linux; NVIDIA, Intel and AMD on Windows. Each encoder is tried before it is used; without one, the processor converts the video. |
 | **Drivers** | Linux: installed from the distribution's packages. Windows: looked for in Windows Update when the card has none. A new NVIDIA driver on Linux needs one restart, and with Secure Boot on the system may ask to enroll a key. |
 | **HTTPS (port 12470)** | The server makes its own certificate, renews it 60 days before it ends and makes another when the address of the computer changes, without stopping and with nothing to do on the devices. The address is shown at the end of the installation and saved in `https-address.txt` beside the settings. |
-| **Cache** | 50 GB on a new installation, never more than half of the free disk. Change it in Server Config. |
+| **Cache** | 50 GB on a new installation, never more than half of the free disk. Change it in Server Config. With size 0 a film plays and is deleted some minutes after it is left; the position is kept. A film larger than the free disk plays too, keeping only the part being watched. |
 | **Updates** | Server Config shows when there is a new version and installs it on request: it starts at once, even if someone is watching, and shows how much is downloaded. Installing them by itself is off by default; it waits for 10 minutes without anyone watching. |
 | **FFmpeg** | Linux: downloaded by the installer. Windows: included. |
 | **Start** | With the computer, before anyone signs in, under an account without privileges. |

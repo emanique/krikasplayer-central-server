@@ -1,7 +1,8 @@
 use crate::state::AppState;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant, SystemTime};
 use tokio::task::JoinHandle;
 use tracing::{debug, error, info, warn};
 
@@ -62,6 +63,11 @@ pub fn start(state: Arc<AppState>) -> JoinHandle<()> {
         // Timer for fallback polling (1 hour)
         let mut poll_interval = tokio::time::interval(Duration::from_secs(3600));
 
+        // Without a cache a film goes soon after it is left, and not with the next file event.
+        let mut passing_interval = tokio::time::interval(Duration::from_secs(60));
+        // When each film was found left, and None before the first look: what a start finds was left long ago.
+        let mut left: Option<HashMap<String, Instant>> = None;
+
         // State for debouncing
         let debounce_duration = Duration::from_secs(60); // Wait 60s after last activity to clean
         let mut active_cleaning_timer = Box::pin(tokio::time::sleep(Duration::MAX)); // Inactive initially
@@ -79,6 +85,12 @@ pub fn start(state: Arc<AppState>) -> JoinHandle<()> {
                         if let Err(e) = watcher.watch(download_dir, RecursiveMode::Recursive) {
                             debug!("Retry watch {:?}: {}", download_dir, e);
                         }
+                    }
+                }
+
+                _ = passing_interval.tick() => {
+                    if state.settings.read().await.cache_size <= 0.0 {
+                        keep_nothing(&state, &mut left).await;
                     }
                 }
 
@@ -100,6 +112,31 @@ pub fn start(state: Arc<AppState>) -> JoinHandle<()> {
             }
         }
     })
+}
+
+/// Time to come back to a film, without a cache.
+const GRACE: Duration = Duration::from_secs(4 * 60);
+
+/// The cache is off: only pinned films and what is being watched stay.
+async fn keep_nothing(state: &AppState, left: &mut Option<HashMap<String, Instant>>) {
+    crate::cache_admin::stop_unpinned_downloads(state).await;
+    let unused = crate::cache_admin::unused(state).await;
+    for hash in leaving(unused, left, Instant::now()) {
+        crate::cache_admin::forget(state, &hash).await;
+    }
+}
+
+/// Of the films [unused] now, those left for long enough.
+fn leaving(unused: Vec<String>, left: &mut Option<HashMap<String, Instant>>, now: Instant) -> Vec<String> {
+    let Some(before) = left else {
+        *left = Some(HashMap::new());
+        return unused;
+    };
+    let since: HashMap<_, _> = unused.iter().map(|hash| (hash.clone(), *before.get(hash).unwrap_or(&now))).collect();
+    let (gone, kept): (HashMap<_, _>, HashMap<_, _>) =
+        since.into_iter().partition(|(_, since)| now.duration_since(*since) >= GRACE);
+    *before = kept;
+    gone.into_keys().collect()
 }
 
 async fn clean_cache(state: &Arc<AppState>) -> anyhow::Result<()> {
@@ -237,25 +274,11 @@ async fn clean_cache(state: &Arc<AppState>) -> anyhow::Result<()> {
             total_size, limit
         );
 
-        // Sort by modification time (oldest first)
-        files.sort_by_key(|a| a.2);
 
         let mut deleted_count = 0;
         let mut freed_space = 0;
 
-        for (path, size, _) in files {
-            if total_size <= limit {
-                break;
-            }
-
-            if size > limit {
-                info!(
-                    "cache soft limit exceeded by single retained file: {:?} size={} limit={}",
-                    path, size, limit
-                );
-                continue;
-            }
-
+        for (path, size) in to_evict(files, total_size, limit) {
             debug!("Deleting old file (size limit): {:?}", path);
             if let Err(e) = tokio::fs::remove_file(&path).await {
                 error!("Failed to delete file {:?}: {}", path, e);
@@ -281,6 +304,28 @@ async fn clean_cache(state: &Arc<AppState>) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// What to delete, oldest first, for the cache to fit in the limit. The newest file stays even when
+/// it is larger than the whole limit, so that the last film can be resumed.
+fn to_evict(
+    mut files: Vec<(PathBuf, u64, SystemTime)>,
+    mut total_size: u64,
+    limit: u64,
+) -> Vec<(PathBuf, u64)> {
+    files.sort_by_key(|file| file.2);
+    if files.last().is_some_and(|newest| newest.1 > limit) {
+        files.pop();
+    }
+    let mut evicted = Vec::new();
+    for (path, size, _) in files {
+        if total_size <= limit {
+            break;
+        }
+        total_size = total_size.saturating_sub(size);
+        evicted.push((path, size));
+    }
+    evicted
+}
+
 async fn remove_empty_parents(mut dir: &std::path::Path, root: &std::path::Path) {
     while dir != root && !enginefs::torrent_root::is_torrent_folder(root, dir) {
         if tokio::fs::remove_dir(dir).await.is_err() {
@@ -290,5 +335,44 @@ async fn remove_empty_parents(mut dir: &std::path::Path, root: &std::path::Path)
             break;
         };
         dir = parent;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn evicted(sizes: &[u64], limit: u64) -> Vec<String> {
+        let files: Vec<_> = sizes
+            .iter()
+            .enumerate()
+            .map(|(age, size)| (PathBuf::from(age.to_string()), *size, SystemTime::UNIX_EPOCH + Duration::from_secs(age as u64)))
+            .collect();
+        to_evict(files, sizes.iter().sum(), limit)
+            .into_iter()
+            .map(|(path, _)| path.display().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_film_leaves_some_minutes_after_nobody_watches_it() {
+        let film = || vec!["a".to_string()];
+        let start = Instant::now();
+        let mut left = None;
+        assert_eq!(leaving(film(), &mut left, start), film(), "left before the start");
+        assert!(leaving(film(), &mut left, start).is_empty());
+        assert!(leaving(film(), &mut left, start + GRACE / 2).is_empty());
+        assert!(leaving(vec![], &mut left, start + GRACE / 2).is_empty(), "watched again");
+        assert!(leaving(film(), &mut left, start + GRACE).is_empty());
+        assert_eq!(leaving(film(), &mut left, start + GRACE * 2), film());
+    }
+
+    #[test]
+    fn only_the_last_film_may_be_larger_than_the_limit() {
+        assert_eq!(evicted(&[5, 8, 7], 2), ["0", "1"]);
+        assert_eq!(evicted(&[5, 1], 2), ["0"]);
+        assert_eq!(evicted(&[1, 1, 1], 2), ["0"]);
+        assert!(evicted(&[7], 2).is_empty());
+        assert!(evicted(&[1, 1], 2).is_empty());
     }
 }

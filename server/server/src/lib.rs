@@ -56,11 +56,14 @@ mod central_subs;
 mod diagnostics;
 mod ffmpeg_setup;
 mod accounts;
+mod guard;
 mod https;
 mod iptv;
 mod local_addon;
 mod myplaylist;
+mod passing;
 mod resume;
+mod outbound;
 mod package_update;
 mod routes;
 mod server_addons;
@@ -156,6 +159,27 @@ impl ServerConfig {
 fn data_dir() -> Option<PathBuf> {
     let mut args = std::env::args_os().skip_while(|arg| arg != "--data-dir").skip(1);
     args.next().map(PathBuf::from)
+}
+
+/// Asked of the folder itself: the list of disks does not show an app's own folder on Android.
+#[cfg(unix)]
+pub(crate) fn free_space(dir: &std::path::Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let path = std::ffi::CString::new(dir.as_os_str().as_bytes()).ok()?;
+    let mut stat = std::mem::MaybeUninit::<libc::statvfs>::zeroed();
+    // SAFETY: `path` ends in a zero and `stat` is only read once the call has filled it.
+    let stat = unsafe {
+        if libc::statvfs(path.as_ptr(), stat.as_mut_ptr()) != 0 {
+            return None;
+        }
+        stat.assume_init()
+    };
+    Some((stat.f_bavail as u64).saturating_mul(stat.f_frsize as u64))
+}
+
+#[cfg(not(unix))]
+pub(crate) fn free_space(dir: &std::path::Path) -> Option<u64> {
+    routes::stream::available_space_for_path(dir)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -738,6 +762,7 @@ fn connectable_addr(addr: SocketAddr) -> SocketAddr {
 }
 
 pub fn build_router(state: AppState) -> Router {
+    outbound::set_own_port(state.http_addr.port());
     fn peer_from_request(req: &axum::extract::Request) -> Option<SocketAddr> {
         req.extensions()
             .get::<axum::extract::ConnectInfo<SocketAddr>>()
@@ -897,6 +922,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/favicon.ico", get(|| async { StatusCode::NOT_FOUND }))
         .fallback(fallback_handler)
         .method_not_allowed_fallback(method_not_allowed_handler)
+        .layer(axum::middleware::from_fn_with_state(state.clone(), guard::guard))
         .layer(
             TraceLayer::new_for_http().make_span_with(|request: &axum::http::Request<_>| {
                 tracing::info_span!(
