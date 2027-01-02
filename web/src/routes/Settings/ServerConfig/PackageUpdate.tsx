@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Group from '../components/Group';
 import Row from '../components/Row';
 import RowButton from '../components/RowButton';
@@ -8,7 +8,7 @@ type Update = { supported: boolean, current: string, latest?: string | null, ava
 
 const describe = (update: Update) => {
     if (update.state === 'requested') {
-        return 'Pedida: começa dentro de um minuto.';
+        return 'Pedida: está a começar.';
     }
     if (update.state === 'waiting') {
         return `A versão ${update.latest} instala-se sozinha quando ninguém estiver a ver. Para não esperar, carregue em Atualizar.`;
@@ -21,7 +21,7 @@ const describe = (update: Update) => {
         return 'A instalar. O servidor volta dentro de alguns minutos.';
     }
     if (update.state) {
-        return `A última atualização falhou (${update.state.replace(/^failed: /, '')}).`;
+        return `A última atualização falhou. Carregue em Atualizar para tentar outra vez (${update.state.replace(/^failed: /, '')}).`;
     }
     if (update.available) {
         return `Há a versão ${update.latest}. Instalada: ${update.current}.`;
@@ -35,9 +35,19 @@ const PackageUpdate = ({ base }: { base: string }) => {
     const [asking, setAsking] = useState(false);
     const [refused, setRefused] = useState<string | null>(null);
 
+    const version = useRef<string | null>(null);
+
     const refresh = useCallback(async () => {
         const r = await fetch(`${base}/package-update`).catch(() => null);
-        if (r?.ok) setUpdate(await r.json());
+        if (!r?.ok) return;
+        const now: Update = await r.json();
+        // This page came from the version before: the new server has its own.
+        if (version.current !== null && version.current !== now.current && new URL(base, window.location.href).origin === window.location.origin) {
+            window.location.reload();
+            return;
+        }
+        version.current = now.current;
+        setUpdate(now);
     }, [base]);
 
     useEffect(() => {

@@ -32,6 +32,7 @@ const EN = {
 
 const PT = {
     Board: 'Início',
+    SETTINGS_PLAYER_SHOW_LOADING_STATISTICS: 'Mostrar o progresso e as estatísticas ao carregar',
     KK_FEATURED: 'Em destaque',
     KK_THEME_DESC: 'Os mesmos temas da app KriKas Player. A escolha acompanha a conta.',
     KK_SLOGAN: 'Os teus filmes, a partir do teu servidor',

@@ -82,15 +82,52 @@ pub fn is_packaged() -> bool {
     updater_status_file().is_some()
 }
 
-/// The updater is at work. A status left behind by a restart of the machine stops counting.
-fn is_busy(status: &std::path::Path) -> bool {
-    let recent = std::fs::metadata(status)
-        .and_then(|m| m.modified())
-        .is_ok_and(|t| t.elapsed().is_ok_and(|e| e < Duration::from_secs(8 * 3600)));
-    recent
-        && std::fs::read_to_string(status)
-            .is_ok_and(|s| matches!(s.split_whitespace().next(), Some("waiting" | "downloading" | "installing")))
+/// What the updater says it is doing. A status left behind by a restart of the machine stops counting.
+fn working(status: &std::path::Path) -> Option<String> {
+    let text = std::fs::read_to_string(status).ok()?.trim().to_string();
+    let hours = match text.split_whitespace().next()? {
+        "waiting" => 8,
+        "downloading" | "installing" => 1,
+        _ => return None,
+    };
+    let written = std::fs::metadata(status).and_then(|m| m.modified()).ok()?;
+    // A clock that went back is not a reason to take it as old.
+    let age = written.elapsed().unwrap_or_default();
+    (age < Duration::from_secs(hours * 3600)).then_some(text)
 }
+
+/// Downloading or installing: another request would change nothing.
+fn under_way(status: &std::path::Path) -> Option<String> {
+    working(status).filter(|s| !s.starts_with("waiting"))
+}
+
+/// What to show: the update that is being made comes before a request still to be read, and that
+/// request before how the last update ended.
+fn shown(status: &std::path::Path, requested: bool) -> Option<String> {
+    under_way(status).or_else(|| requested.then(|| "requested".to_string())).or_else(|| {
+        let text = std::fs::read_to_string(status).ok()?.trim().to_string();
+        (text.starts_with("failed") || working(status).is_some()).then_some(text)
+    })
+}
+
+/// Windows looks for a request every minute. The installer lets the server start that task at
+/// once; where it did not, the minute still counts.
+#[cfg(windows)]
+fn start_updater() {
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let started = tokio::process::Command::new("schtasks.exe")
+        .args(["/run", "/tn", "KriKas Player Central Server update"])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn();
+    if let Err(error) = started {
+        tracing::warn!(%error, "the updater starts within a minute");
+    }
+}
+#[cfg(not(windows))]
+fn start_updater() {}
 
 /// With automatic updates switched on, asks for each new version. The updater then waits until
 /// nobody has watched for a while. The button does not wait.
@@ -114,7 +151,7 @@ pub async fn run_automatic(state: AppState) {
             continue;
         };
         let request = state.config_dir.join("update-request");
-        if request.exists() || is_busy(&status) {
+        if request.exists() || working(&status).is_some() {
             continue;
         }
         looked = Some(Instant::now());
@@ -136,12 +173,8 @@ async fn status(State(state): State<AppState>) -> impl IntoResponse {
     // The new server may answer while the updater is still finishing, and an update that failed no
     // longer matters once the latest version is there.
     let done = latest.as_deref().is_some_and(|l| !is_newer(l, crate::VERSION));
-    let running = if state.config_dir.join("update-request").exists() {
-        Some("requested".to_string())
-    } else {
-        std::fs::read_to_string(file).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
-            .filter(|_| !done)
-    };
+    let requested = state.config_dir.join("update-request").exists();
+    let running = if done { None } else { shown(&file, requested) };
     Json(json!({
         "supported": true,
         "current": crate::VERSION,
@@ -152,14 +185,21 @@ async fn status(State(state): State<AppState>) -> impl IntoResponse {
 }
 
 async fn install(State(state): State<AppState>, uri: Uri, headers: HeaderMap) -> impl IntoResponse {
-    if updater_status_file().is_none() {
+    let Some(file) = updater_status_file() else {
         return (StatusCode::NOT_FOUND, "this installation is not updated from here");
-    }
+    };
     if !is_from_this_server(&uri, &headers) {
         return (StatusCode::FORBIDDEN, "open the web player of this server to update it");
     }
+    // Pressed twice, or on two devices.
+    if under_way(&file).is_some() {
+        return (StatusCode::ACCEPTED, "already being updated");
+    }
     match std::fs::write(state.config_dir.join("update-request"), b"update\n") {
-        Ok(()) => (StatusCode::ACCEPTED, "update requested"),
+        Ok(()) => {
+            start_updater();
+            (StatusCode::ACCEPTED, "update requested")
+        }
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "the request could not be saved"),
     }
 }
@@ -174,6 +214,30 @@ mod tests {
         assert!(!is_newer("1.0.6", "1.0.6"));
         assert!(!is_newer("1.0.5", "1.0.6"));
         assert!(!is_newer("1.0.6-evil", "1.0.5"));
+    }
+
+    #[test]
+    fn the_update_being_made_is_what_shows() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("status");
+        assert_eq!(shown(&file, false), None);
+        assert_eq!(shown(&file, true).as_deref(), Some("requested"));
+        std::fs::write(&file, "failed: no network\n").unwrap();
+        assert_eq!(shown(&file, false).as_deref(), Some("failed: no network"));
+        // Asked for again: the old failure no longer matters.
+        assert_eq!(shown(&file, true).as_deref(), Some("requested"));
+        std::fs::write(&file, "waiting\n").unwrap();
+        assert!(under_way(&file).is_none() && working(&file).is_some());
+        assert_eq!(shown(&file, true).as_deref(), Some("requested"));
+        assert_eq!(shown(&file, false).as_deref(), Some("waiting"));
+        // Pressed a second time while it downloads.
+        std::fs::write(&file, "downloading 42\n").unwrap();
+        assert_eq!(shown(&file, true).as_deref(), Some("downloading 42"));
+        // Left behind by a computer that was switched off.
+        let old = std::time::SystemTime::now() - Duration::from_secs(2 * 3600);
+        std::fs::File::options().write(true).open(&file).unwrap().set_modified(old).unwrap();
+        assert_eq!(shown(&file, false), None);
+        assert_eq!(shown(&file, true).as_deref(), Some("requested"));
     }
 
     #[test]

@@ -1224,6 +1224,7 @@ const Player = () => {
                 playbackSpeed={video.state.playbackSpeed}
                 pictureInPicture={pip.active}
                 pictureInPictureSupported={pip.supported}
+                pictureInPicturePossible={pip.possible}
                 subtitlesTracks={allSubtitleTracks}
                 subtitlesLoading={subtitlesLoading}
                 audioTracks={video.state.audioTracks}

@@ -12,6 +12,8 @@ main() {
   trap 'state "failed: see journalctl -u krikasplayer-central-update"' ERR
   # What someone confirmed starts at once. Only an automatic update, that nobody asked for, waits.
   if grep -qx auto $request 2>/dev/null; then auto=1; fi
+  # Said before the request goes, so that an older failure does not show meanwhile.
+  if [ $auto = 1 ]; then state waiting; else state downloading; fi
   rm -f $request
 
   latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest" | sed -n 's#.*/tag/v##p')

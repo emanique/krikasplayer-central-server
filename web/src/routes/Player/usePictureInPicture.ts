@@ -36,7 +36,9 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
     const pending = useRef(false);
     const shellSupported = shellActive && shellCapabilities.pictureInPicture;
     const documentSupported = !shellActive && typeof getDocumentPictureInPicture()?.requestWindow === 'function';
-    const supported = shellSupported || video.state.pictureInPicturePossible === true || pictureInPictureWindow !== null;
+    const possible = shellSupported || video.state.pictureInPicturePossible === true || pictureInPictureWindow !== null;
+    // Shown from the start, and ready once the video is.
+    const supported = possible || documentSupported || document.pictureInPictureEnabled === true;
     const active = shellPictureInPicture || pictureInPictureWindow !== null || (!documentSupported && video.state.pictureInPictureActive === true);
 
     const openWindow = useCallback(() => {
@@ -120,6 +122,7 @@ const usePictureInPicture = ({ video, shell, error, onWindowOpened }: Options) =
     return {
         active,
         supported,
+        possible,
         focused,
         window: pictureInPictureWindow,
         toggle,

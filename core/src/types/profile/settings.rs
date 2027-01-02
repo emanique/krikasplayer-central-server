@@ -70,7 +70,7 @@ pub struct Settings {
     #[serde(default)]
     pub board_spotlight: BoardSpotlight,
     /// Show torrent statistics on the player while loading
-    #[serde(default)]
+    #[serde(default = "default_player_loading_statistics")]
     pub player_loading_statistics: bool,
     /// Audio delay in milliseconds per output device name
     #[serde(default)]
@@ -83,6 +83,10 @@ pub struct AppearanceSettings {
     pub navigation_style: String,
     #[serde(default = "default_continue_watching_style")]
     pub continue_watching_style: String,
+}
+
+fn default_player_loading_statistics() -> bool {
+    true
 }
 
 fn default_continue_watching_style() -> String {
@@ -173,7 +177,7 @@ impl Default for Settings {
             show_clock_in_player: false,
             subtitles_hide_other_langs: false,
             board_spotlight: BoardSpotlight::default(),
-            player_loading_statistics: false,
+            player_loading_statistics: default_player_loading_statistics(),
             audio_device_delays: BTreeMap::new(),
         }
     }

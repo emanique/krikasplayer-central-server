@@ -9,6 +9,7 @@ type Statistics = {
     peers: number,
     speed: number,
     downloaded: number | null,
+    completed: number | null,
 };
 
 type Props = {
@@ -55,7 +56,7 @@ const Buffering = forwardRef<HTMLDivElement, Props>(({ className, logo, progress
                         <div className={styles['stat']}>{`${statistics.speed} ${t('MB_S')}`}</div>
                         {
                             statistics.downloaded !== null ?
-                                <div className={styles['stat']}>{`${statistics.downloaded} MB`}</div>
+                                <div className={styles['stat']}>{`${statistics.downloaded} MB${statistics.completed !== null ? ` (${Math.min(statistics.completed, 100).toFixed(1)}%)` : ''}`}</div>
                                 :
                                 null
                         }

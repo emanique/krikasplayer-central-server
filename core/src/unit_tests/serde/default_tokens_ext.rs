@@ -504,7 +504,7 @@ impl DefaultTokens for Settings {
             Token::Bool(true),
             Token::StructEnd,
             Token::Str("playerLoadingStatistics"),
-            Token::Bool(false),
+            Token::Bool(true),
             Token::Str("audioDeviceDelays"),
             Token::Map { len: Some(0) },
             Token::MapEnd,

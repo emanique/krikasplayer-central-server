@@ -150,9 +150,25 @@ function Move-OldData($oldData, $oldApp) {
   }
 }
 
+# Lets the server start the task of the updates, and nothing else about it: a confirmed update then
+# starts at once, and not at the next minute.
+function Grant-Update {
+  $service = New-Object -ComObject Schedule.Service
+  $service.Connect()
+  $found = $service.GetFolder('\').GetTask("$task update")
+  $rights = $found.GetSecurityDescriptor(0xF)
+  if ($rights -notmatch ';;;LS\)') { $found.SetSecurityDescriptor("$rights(A;;GRGX;;;LS)", 0) }
+}
+
 function Install-Server {
   # The account "LocalService" has few rights: it may only write in the data folder.
   & icacls.exe $data /grant '*S-1-5-19:(OI)(CI)M' /Q | Out-Null
+  # As in Linux, the settings and the accounts are for the server and the administrators only.
+  $config = "$data\config"
+  New-Item -ItemType Directory -Force $config | Out-Null
+  & icacls.exe $config /inheritance:r /grant:r '*S-1-5-19:(OI)(CI)M' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' /Q | Out-Null
+  if ($LASTEXITCODE) { 'The rights of the settings folder were not changed' }
+  elseif (Get-ChildItem -Force $config) { & icacls.exe "$config\*" /reset /T /C /Q | Out-Null }
   $settings = "$data\config\stremio-server\settings.json"
   $first = -not (Test-Path $settings)
   $busy = Get-NetTCPConnection -State Listen -LocalPort 11470, 12470 -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -178,6 +194,7 @@ function Install-Server {
     Register-ScheduledTask "$task update" -Action $update -Trigger $minute -User 'SYSTEM' -RunLevel Highest `
       -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 8) -MultipleInstances IgnoreNew) | Out-Null
   }
+  try { Grant-Update } catch { "Update task: $_" }
   Start-ScheduledTask $task
   Wait-Server
   if ($first) {

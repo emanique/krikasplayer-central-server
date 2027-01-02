@@ -43,9 +43,6 @@ class Tray : ApplicationContext {
     const string Local = "http://127.0.0.1:11470";
     static readonly bool Pt = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt";
     static readonly string App = AppDomain.CurrentDomain.BaseDirectory;
-    static readonly string AddressFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-        @"KriKas Player Central Server\config\stremio-server\https-address.txt");
 
     readonly NotifyIcon icon = new NotifyIcon();
     readonly ContextMenuStrip menu = new ContextMenuStrip();
@@ -171,24 +168,26 @@ class Tray : ApplicationContext {
     }
 
     // The https address, once the installer made this computer trust it; the installer opens the same one.
-    static string Address() {
-        try {
-            if (File.Exists(Path.Combine(App, "https-trusted.txt"))) {
-                string address = File.ReadAllText(AddressFile).Trim();
-                if (address.StartsWith("https://")) return address;
-            }
-        } catch (IOException) {
-        } catch (UnauthorizedAccessException) {
+    static async Task<string> Address() {
+        if (!File.Exists(Path.Combine(App, "https-trusted.txt"))) return Local;
+        var dashboard = await Get("/dashboard.json");
+        object server, address = null;
+        if (dashboard != null && dashboard.TryGetValue("server", out server)) {
+            var about = server as Dictionary<string, object>;
+            if (about != null) about.TryGetValue("httpsAddress", out address);
         }
-        return Local;
+        string https = address as string;
+        return https != null && https.StartsWith("https://") ? https : Local;
     }
 
-    static void Browse(string path) {
-        try { Process.Start(Address() + path); } catch (Win32Exception) { }
+    static async void Browse(string path) {
+        string address = await Address();
+        try { Process.Start(address + path); } catch (Win32Exception) { }
     }
 
-    static void CopyAddress() {
-        try { Clipboard.SetText(Address()); } catch (ExternalException) { }
+    static async void CopyAddress() {
+        string address = await Address();
+        try { Clipboard.SetText(address); } catch (ExternalException) { }
     }
 
     // The server belongs to the system, so Windows asks for permission first.

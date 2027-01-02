@@ -31,6 +31,7 @@ const ControlBar = React.forwardRef(({
     playbackSpeed,
     pictureInPicture,
     pictureInPictureSupported,
+    pictureInPicturePossible,
     subtitlesTracks,
     subtitlesLoading,
     audioTracks,
@@ -217,7 +218,7 @@ const ControlBar = React.forwardRef(({
                 <div className={classnames(styles['control-bar-buttons-menu-container'], { 'open': buttonsMenuOpen })}>
                     {
                         pictureInPictureSupported &&
-                            <Button className={classnames(styles['control-bar-button'], styles['inline-button'])} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
+                            <Button className={classnames(styles['control-bar-button'], styles['inline-button'], { 'disabled': !pictureInPicturePossible })} title={t(pictureInPicture ? 'PLAYER_EXIT_PICTURE_IN_PICTURE' : 'PLAYER_PICTURE_IN_PICTURE')} tabIndex={-1} onClick={onTogglePictureInPicture}>
                                 <Icon className={styles['icon']} name={pictureInPicture ? 'pip-exit' : 'pip-enter'} />
                             </Button>
                     }
@@ -279,6 +280,7 @@ ControlBar.propTypes = {
     playbackSpeed: PropTypes.number,
     pictureInPicture: PropTypes.bool,
     pictureInPictureSupported: PropTypes.bool,
+    pictureInPicturePossible: PropTypes.bool,
     menusHidden: PropTypes.bool,
     container: PropTypes.object,
     videoScale: PropTypes.string,

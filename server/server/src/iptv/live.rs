@@ -582,6 +582,8 @@ fn recode_args(input: String, picture: bool, sound: bool, encoder: &HwAccelConfi
         args.extend(["-vf".to_string(), filter]);
         if ["_nvenc", "_qsv"].iter().any(|e| encoder.encoder.ends_with(e)) {
             args.extend(strings(&["-forced-idr", "1"]));
+        } else if encoder.encoder.ends_with("_amf") {
+            args.extend(strings(&["-forced_idr", "1"]));
         }
         args.extend(strings(&["-g", "100", "-force_key_frames", "expr:gte(t,n_forced*2)"]));
         args.extend(strings(&["-b:v", "6M", "-maxrate", "8M", "-bufsize", "12M"]));

@@ -1092,6 +1092,11 @@ mod win_gpu {
         fn EnumDisplayDevicesW(device: *const u16, index: u32, out: *mut DisplayDevice, flags: u32) -> i32;
     }
 
+    #[link(name = "advapi32")]
+    unsafe extern "system" {
+        fn RegGetValueW(key: isize, path: *const u16, value: *const u16, flags: u32, kind: *mut u32, data: *mut c_void, size: *mut u32) -> i32;
+    }
+
     const PDH_FMT_DOUBLE: u32 = 0x200;
     const PDH_MORE_DATA: u32 = 0x8000_07D2;
     const PRIMARY_DEVICE: u32 = 4;
@@ -1172,9 +1177,31 @@ mod win_gpu {
                     return Some(String::from_utf16_lossy(&d.description[..end]).replace("(R)", "").replace("(TM)", ""));
                 }
             }
-            None
+            from_registry()
         })
         .clone()
+    }
+
+    /// The installed server runs without a desktop, and there Windows lists no screens.
+    fn from_registry() -> Option<String> {
+        const LOCAL_MACHINE: isize = 0x8000_0002_u32 as i32 as isize;
+        const ONLY_TEXT: u32 = 2;
+        let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+        let value = wide("DriverDesc");
+        (0..10).find_map(|index| {
+            let key = wide(&format!("SYSTEM\\CurrentControlSet\\Control\\Class\\{{4d36e968-e325-11ce-bfc1-08002be10318}}\\{index:04}"));
+            let mut text = [0u16; 128];
+            let mut size = std::mem::size_of_val(&text) as u32;
+            // SAFETY: zero-terminated names, and a buffer as large as `size` says.
+            let result = unsafe {
+                RegGetValueW(LOCAL_MACHINE, key.as_ptr(), value.as_ptr(), ONLY_TEXT, std::ptr::null_mut(), text.as_mut_ptr().cast(), &mut size)
+            };
+            let end = text.iter().position(|c| *c == 0).unwrap_or(text.len());
+            let name = String::from_utf16_lossy(&text[..end]).replace("(R)", "").replace("(TM)", "");
+            // What Windows uses for a card without its driver, or for a remote screen.
+            let is_card = !name.is_empty() && !["Basic", "Remote", "Virtual"].iter().any(|word| name.contains(word));
+            (result == 0 && is_card).then_some(name)
+        })
     }
 
     #[cfg(test)]

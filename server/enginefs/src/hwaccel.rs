@@ -38,6 +38,7 @@ impl HwAccelConfig {
     /// - `hw:nvenc` / `hw:nvidia` - NVIDIA NVENC
     /// - `hw:qsv` / `hw:intel` - Intel Quick Sync
     /// - `hw:vaapi` - VAAPI (Linux)
+    /// - `hw:amf` / `hw:amd` - AMD AMF (Windows)
     /// - `hw:videotoolbox` / `hw:vt` - VideoToolbox (macOS)
     /// - `hw:v4l2` - V4L2M2M (ARM/Raspberry Pi)
     /// - `sw` / `software` / `cpu` - Software encoding
@@ -76,6 +77,16 @@ impl HwAccelConfig {
                         } else {
                             tracing::warn!(
                                 "VAAPI requested but not available, falling back to software"
+                            );
+                            Self::software()
+                        }
+                    }
+                    "amf" | "amd" => {
+                        if encoder_listed(available, "amf") {
+                            Self::amf()
+                        } else {
+                            tracing::warn!(
+                                "AMF requested but not available, falling back to software"
                             );
                             Self::software()
                         }
@@ -138,6 +149,14 @@ impl HwAccelConfig {
                     Self::software()
                 }
             }
+            Some("amf") | Some("amd") => {
+                if encoder_listed(available, "amf") {
+                    Self::amf()
+                } else {
+                    tracing::warn!("AMF requested but not available, falling back to software");
+                    Self::software()
+                }
+            }
             Some("videotoolbox") | Some("vt") => {
                 if encoder_listed(available, "videotoolbox") {
                     Self::videotoolbox()
@@ -178,6 +197,9 @@ impl HwAccelConfig {
         } else if encoder_verified(available, "qsv") {
             tracing::info!("Auto-selected Intel QSV hardware encoder");
             Self::qsv()
+        } else if encoder_verified(available, "amf") {
+            tracing::info!("Auto-selected AMD AMF hardware encoder");
+            Self::amf()
         } else if encoder_verified(available, "videotoolbox") {
             tracing::info!("Auto-selected VideoToolbox hardware encoder");
             Self::videotoolbox()
@@ -188,7 +210,7 @@ impl HwAccelConfig {
             tracing::info!("Auto-selected V4L2M2M hardware encoder");
             Self::v4l2m2m()
         } else {
-            if ["nvenc", "qsv", "videotoolbox", "vaapi", "v4l2m2m"]
+            if ["nvenc", "qsv", "amf", "videotoolbox", "vaapi", "v4l2m2m"]
                 .iter()
                 .any(|encoder| encoder_listed(available, encoder))
             {
@@ -231,6 +253,18 @@ impl HwAccelConfig {
             device: None,
             extra_args: vec!["-preset".into(), "veryfast".into()],
             pix_fmt: None, // QSV handles format internally
+        }
+    }
+
+    /// AMD AMF encoder (Windows)
+    pub fn amf() -> Self {
+        Self {
+            encoder: "h264_amf".into(),
+            hwaccel: Some("d3d11va".into()),
+            device: None,
+            // No B-frames, as in VAAPI: each segment begins at its own time.
+            extra_args: ["-usage", "transcoding", "-quality", "speed", "-rc", "vbr_peak", "-bf", "0"].map(Into::into).into(),
+            pix_fmt: Some("yuv420p".into()),
         }
     }
 
@@ -337,6 +371,15 @@ mod tests {
         let config = HwAccelConfig::from_transcode_profile(&available, None);
         assert_eq!(config.encoder, "h264_nvenc");
         assert_eq!(config.pix_fmt.as_deref(), Some("yuv420p"));
+    }
+
+    #[test]
+    fn test_amd_on_windows() {
+        let verified = vec!["amf:verified".to_string()];
+        assert_eq!(HwAccelConfig::from_transcode_profile(&verified, None).encoder, "h264_amf");
+        let listed = vec!["amf".to_string()];
+        assert_eq!(HwAccelConfig::from_transcode_profile(&listed, None).encoder, "libx264");
+        assert_eq!(HwAccelConfig::from_transcode_profile(&listed, Some("hw:amf")).encoder, "h264_amf");
     }
 
     #[test]
