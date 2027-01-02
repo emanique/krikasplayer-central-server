@@ -99,8 +99,9 @@ impl LibtorrentBackend {
             enable_dht: config.privacy.bt_enable_dht,
             enable_pex: config.privacy.bt_enable_pex,
             enable_lsd: config.privacy.bt_enable_lsd,
-            enable_upnp: true,
-            enable_natpmp: true,
+            // The server does it itself, and only asks the router in use.
+            enable_upnp: false,
+            enable_natpmp: config.privacy.bt_map_port,
             encryption_mode: config.privacy.bt_encryption_mode.as_libtorrent_code(),
             max_connections,
             max_connections_per_torrent,
@@ -291,6 +292,11 @@ impl LibtorrentBackend {
         Ok(backend)
     }
 
+    /// The port for other peers, or 0 while there is none
+    pub async fn listen_port(&self) -> u16 {
+        self.session.read().await.listen_port()
+    }
+
     /// Update session settings dynamically (called when user changes settings)
     pub async fn update_session_settings(
         &self,
@@ -326,8 +332,8 @@ impl LibtorrentBackend {
             enable_dht: privacy.bt_enable_dht,
             enable_pex: privacy.bt_enable_pex,
             enable_lsd: privacy.bt_enable_lsd,
-            enable_upnp: true,
-            enable_natpmp: true,
+            enable_upnp: false,
+            enable_natpmp: privacy.bt_map_port,
             encryption_mode: privacy.bt_encryption_mode.as_libtorrent_code(),
             max_connections,
             max_connections_per_torrent,

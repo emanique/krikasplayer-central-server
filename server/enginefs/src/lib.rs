@@ -1530,6 +1530,11 @@ impl BackendEngineFS<LibtorrentBackend> {
             .await;
     }
 
+    /// The port for other peers, or 0 while there is none
+    pub async fn listen_port(&self) -> u16 {
+        self.backend.listen_port().await
+    }
+
     /// Update session settings dynamically (called when user changes torrent settings)
     pub async fn update_torrent_settings(
         &self,

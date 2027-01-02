@@ -65,6 +65,7 @@ mod passing;
 mod resume;
 mod outbound;
 mod package_update;
+mod router_port;
 mod routes;
 mod server_addons;
 mod ssdp;
@@ -459,6 +460,7 @@ async fn run_inner(
             bt_enable_dht: settings.bt_enable_dht,
             bt_enable_pex: settings.bt_enable_pex,
             bt_enable_lsd: settings.bt_enable_lsd,
+            bt_map_port: settings.bt_map_port,
             bt_encryption_mode: settings.bt_encryption_mode,
             bt_anonymous_mode: settings.bt_anonymous_mode,
             bt_allow_multiple_connections_per_ip: settings.bt_allow_multiple_connections_per_ip,
@@ -552,6 +554,7 @@ async fn run_inner(
                 .spawn_background_checker(state.clone()),
         );
     }
+    background_tasks.push(diagnostics::logging::spawn_logged("router-port", crate::router_port::keep_open(state.clone())));
     if cfg.enable_ssdp_discovery {
         background_tasks.push(diagnostics::logging::spawn_logged(
             "ssdp-discovery",

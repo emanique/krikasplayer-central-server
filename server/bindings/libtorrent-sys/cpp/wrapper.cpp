@@ -412,6 +412,10 @@ bool session_is_paused(Session const &session) {
   return session.session.is_paused();
 }
 
+uint16_t session_listen_port(Session const &session) {
+  return static_cast<uint16_t>(session.session.listen_port());
+}
+
 // ============================================================================
 // SESSION SETTINGS
 // ============================================================================

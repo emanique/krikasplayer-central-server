@@ -18,7 +18,7 @@ use enginefs::hls::{HlsEngine, ProbeResult};
 use enginefs::hwaccel::HwAccelConfig;
 use futures_util::StreamExt;
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::pin::pin;
@@ -60,6 +60,8 @@ pub struct Session {
     viewers: Mutex<HashMap<String, Viewer>>,
     /// Seconds of the longest piece.
     longest: Mutex<f64>,
+    /// Numbers of the pieces that begin after a break, in each version.
+    breaks: Mutex<HashMap<&'static str, BTreeSet<u64>>>,
     /// Addresses found in the playlists of the provider, by the name FFmpeg knows them by.
     addresses: Mutex<HashMap<String, (Url, Instant)>>,
     /// Where the provider sent us after its redirections.
@@ -363,6 +365,7 @@ async fn open(state: &AppState, channel: &str, viewer: &str, ip: Option<IpAddr>)
                 seen: Mutex::new(Instant::now()),
                 viewers: Mutex::default(),
                 longest: Mutex::default(),
+                breaks: Mutex::default(),
                 addresses: Mutex::default(),
                 landed: Mutex::default(),
                 is_over: AtomicBool::new(false),
@@ -377,7 +380,7 @@ async fn open(state: &AppState, channel: &str, viewer: &str, ip: Option<IpAddr>)
             let args = move |_: u32| {
                 let mut args = strings(&["-fflags", "+genpts+discardcorrupt", "-analyzeduration", "3000000", "-probesize", "5000000", "-i"]);
                 args.push(input.clone());
-                args.extend(strings(&["-map", "0:v:0?", "-map", "0:a?", "-c", "copy", "-max_muxing_queue_size", "2048"]));
+                args.extend(strings(&["-map", "0:v:0?", "-map", "0:a?", "-c", "copy", "-bsf:a", &even_times(), "-max_muxing_queue_size", "2048"]));
                 args
             };
             keep_running(&session, "", args);
@@ -385,6 +388,17 @@ async fn open(state: &AppState, channel: &str, viewer: &str, ip: Option<IpAddr>)
             return Ok(session);
         }
     }
+}
+
+/// Some providers send the sound with times that jump back and forth by a tenth of a second, though
+/// none of it is missing. A browser believes them, and cuts and repeats bits of the sound. Here each
+/// bit begins where the last one ended and only leans, slowly, to the time it came with. Half a second
+/// or more apart is a real break, and stays.
+fn even_times() -> String {
+    let next = "PREV_OUTPTS+DURATION";
+    let as_sent = format!("eq(PREV_OUTPTS,NOPTS)+eq(PTS,NOPTS)+lte(DURATION,0)+gt(abs(PTS-({next}))*TB,0.5)");
+    let time = format!("if({as_sent},PTS,{next}+(PTS-({next}))*0.004)");
+    format!("setts=pts='{time}':dts='{time}'")
 }
 
 fn strings(args: &[&str]) -> Vec<String> {
@@ -484,6 +498,24 @@ async fn ready(session: &Session, prefix: &str, is_enough: impl Fn(&[f64], Durat
     }
 }
 
+/// The playlist with the number of breaks that already left it, which FFmpeg does not write. Without
+/// it, a player takes the rest of the channel for another part when the first break leaves, a minute
+/// after the channel opens, and from there on puts the sound in the wrong place.
+fn count_breaks(playlist: &str, breaks: &mut BTreeSet<u64>) -> String {
+    let sequence = |l: &str| l.strip_prefix("#EXT-X-MEDIA-SEQUENCE:").and_then(|n| n.trim().parse::<u64>().ok());
+    let Some(first) = playlist.lines().find_map(sequence) else { return playlist.to_string() };
+    let mut number = first;
+    for line in playlist.lines() {
+        if line == "#EXT-X-DISCONTINUITY" {
+            breaks.insert(number);
+        }
+        number += (!line.is_empty() && !line.starts_with('#')) as u64;
+    }
+    let left = breaks.range(..first).count();
+    let tag = format!("#EXT-X-MEDIA-SEQUENCE:{first}\n");
+    playlist.replacen(&tag, &format!("{tag}#EXT-X-DISCONTINUITY-SEQUENCE:{left}\n"), 1)
+}
+
 fn can_begin(pieces: &[f64], waited: Duration) -> bool {
     (pieces.len() >= 3 && pieces.iter().sum::<f64>() >= HEAD_START) || (!pieces.is_empty() && waited > PATIENCE)
 }
@@ -555,7 +587,9 @@ enum Card {
     Nothing,
 }
 
-fn recode_args(input: String, picture: bool, sound: bool, encoder: &HwAccelConfig, card: Card) -> Vec<String> {
+/// The sound is always encoded again: bits that the provider lost are made up by playing what is left
+/// slightly slower, up to 2 %, which is not heard. Copied, the browser would fill each one with silence.
+fn recode_args(input: String, picture: bool, encoder: &HwAccelConfig, card: Card) -> Vec<String> {
     let mut args = strings(&["-fflags", "+genpts+discardcorrupt", "-live_start_index", "0"]);
     let is_vaapi = encoder.encoder.ends_with("_vaapi");
     if !picture && card == Card::All {
@@ -588,7 +622,7 @@ fn recode_args(input: String, picture: bool, sound: bool, encoder: &HwAccelConfi
         args.extend(strings(&["-g", "100", "-force_key_frames", "expr:gte(t,n_forced*2)"]));
         args.extend(strings(&["-b:v", "6M", "-maxrate", "8M", "-bufsize", "12M"]));
     }
-    args.extend(strings(if sound { &["-c:a", "copy"] } else { &["-c:a", "aac", "-b:a", "192k", "-ac", "2", "-af", "aresample=async=1"] }));
+    args.extend(strings(&["-c:a", "aac", "-b:a", "192k", "-ac", "2", "-af", "aresample=async=1000"]));
     args
 }
 
@@ -613,9 +647,9 @@ async fn browser_version(state: &AppState, session: &Arc<Session>) -> Result<&'s
             let input = format!("http://{}/iptv/up/{}/{}/index.m3u8", state.http_addr, state.iptv.live.secret, session.channel.id);
             // The processor only does what the graphics card failed to do.
             keep_running(session, "w", move |failures| match failures {
-                0 => recode_args(input.clone(), picture, sound, &encoder, Card::All),
-                1 => recode_args(input.clone(), picture, sound, &encoder, Card::Encoder),
-                _ => recode_args(input.clone(), picture, sound, &HwAccelConfig::software(), Card::Nothing),
+                0 => recode_args(input.clone(), picture, &encoder, Card::All),
+                1 => recode_args(input.clone(), picture, &encoder, Card::Encoder),
+                _ => recode_args(input.clone(), picture, &HwAccelConfig::software(), Card::Nothing),
             });
             Ok(true)
         })
@@ -693,7 +727,8 @@ async fn playlist(state: AppState, channel: String, viewer: String, for_browser:
             let session = open(&state, &channel, &viewer, ip).await?;
             let mut playlist = pin!(async {
                 let version = if for_browser { browser_version(&state, &session).await? } else { "" };
-                ready(&session, version, can_begin).await
+                let playlist = ready(&session, version, can_begin).await?;
+                Ok(count_breaks(&playlist, session.breaks.lock().unwrap().entry(version).or_default()))
             });
             // Who waits for the channel to open is there too.
             let playlist = loop {
@@ -857,6 +892,7 @@ mod tests {
             seen: Mutex::new(Instant::now()),
             viewers: Mutex::default(),
             longest: Mutex::default(),
+            breaks: Mutex::default(),
             addresses: Mutex::default(),
             landed: Mutex::default(),
             is_over: AtomicBool::new(false),
@@ -947,6 +983,21 @@ mod tests {
         assert_eq!(first_playlist(&playlist(2, "")), playlist(2, ""));
         assert!(can_begin(&[4.0, 4.0, 4.0], Duration::ZERO) && !can_begin(&[2.0, 2.0, 2.0], Duration::ZERO));
         assert!(can_begin(&[2.0], Duration::from_secs(7)) && !can_begin(&[], Duration::from_secs(7)));
+    }
+
+    #[test]
+    fn a_break_still_counts_after_it_leaves_the_playlist() {
+        let playlist = |first: u64, breaks: &[u64]| {
+            let piece = |n| format!("{}#EXTINF:2.0,\n{n}.ts\n", if breaks.contains(&n) { "#EXT-X-DISCONTINUITY\n" } else { "" });
+            format!("#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:{first}\n{}", (first..first + 4).map(piece).collect::<String>())
+        };
+        let mut seen = BTreeSet::new();
+        let mut left = |p: String| count_breaks(&p, &mut seen).lines().find_map(|l| l.strip_prefix("#EXT-X-DISCONTINUITY-SEQUENCE:")?.parse::<u32>().ok());
+        assert_eq!(left(playlist(100, &[100])), Some(0));
+        assert_eq!(left(playlist(101, &[])), Some(1));
+        // FFmpeg ended and began again, with higher numbers.
+        assert_eq!(left(playlist(500, &[500])), Some(1));
+        assert_eq!(left(playlist(502, &[])), Some(2));
     }
 
     #[test]

@@ -1037,6 +1037,8 @@ pub fn router() -> Router<AppState> {
         .route("/api/{*method}", post(handle))
         .route("/api/send", post(rate))
         .route("/api/get_status", get(rating))
+        // The players ask for what their makers would change in them from afar: here, nothing.
+        .route("/config", get(async || Json(json!({}))))
         .route("/data-export/{id}/export.json", get(download_export))
         // A library of some years goes past the usual 2 MB.
         .layer(DefaultBodyLimit::max(64 * 1024 * 1024))

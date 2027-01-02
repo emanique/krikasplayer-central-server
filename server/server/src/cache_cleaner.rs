@@ -80,6 +80,7 @@ pub fn start(state: Arc<AppState>) -> JoinHandle<()> {
                     if let Err(e) = clean_cache(&state).await {
                         error!("Cache cleaner error: {}", e);
                     }
+                    crate::cache_admin::remove_empty_folders(&state).await;
                     // Re-ensure watch if needed
                     for download_dir in [&state.engine.download_dir, &state.download_engine.download_dir] {
                         if let Err(e) = watcher.watch(download_dir, RecursiveMode::Recursive) {

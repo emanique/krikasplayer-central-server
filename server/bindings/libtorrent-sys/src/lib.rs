@@ -364,6 +364,9 @@ mod ffi {
         fn session_resume(session: Pin<&mut Session>);
         fn session_is_paused(session: &Session) -> bool;
 
+        /// The port the session listens on, or 0
+        fn session_listen_port(session: &Session) -> u16;
+
         // ------------------------------------------------------------------------
         // Session settings
         // ------------------------------------------------------------------------
@@ -670,6 +673,11 @@ impl LibtorrentSession {
     /// Is paused
     pub fn is_paused(&self) -> bool {
         ffi::session_is_paused(&self.inner)
+    }
+
+    /// The port the session listens on, or 0
+    pub fn listen_port(&self) -> u16 {
+        ffi::session_listen_port(&self.inner)
     }
 
     /// Apply new settings

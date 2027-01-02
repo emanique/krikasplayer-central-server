@@ -35,6 +35,7 @@ Windows or `~/.config/stremio-server/settings.json` on Linux.
 | `btEnableDht` | boolean | `true` | Enables DHT peer discovery. Disable to avoid announcing through the decentralized DHT network. |
 | `btEnablePex` | boolean | `true` | Enables Peer Exchange. Disable to avoid learning and sharing peers through connected peers. |
 | `btEnableLsd` | boolean | `true` | Enables Local Service Discovery on the LAN. Disable to avoid local-network peer discovery. |
+| `btMapPort` | boolean | `true` | Asks the router to open the port (UPnP and NAT-PMP). Only the router in use, the default gateway, is asked. `btPortStatus`, which is read only, tells how it went. |
 | `btEncryptionMode` | string or number | `"allow"` | Encryption policy. Accepts `"allow"`/`0`, `"require"`/`1`, or `"disable"`/`2`. |
 | `btAnonymousMode` | boolean | `false` | Enables libtorrent anonymous mode, which reduces identifying client metadata where supported. |
 | `btAllowMultipleConnectionsPerIp` | boolean | `false` | Allows more than one peer connection per IP address. Keep disabled unless you explicitly need it. |

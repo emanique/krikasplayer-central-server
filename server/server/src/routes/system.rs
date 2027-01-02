@@ -122,6 +122,9 @@ pub struct ServerSettings {
     pub bt_enable_pex: bool,
     #[serde(rename = "btEnableLsd", default = "default_bt_enable_lsd")]
     pub bt_enable_lsd: bool,
+    /// Asks the router to open the port (UPnP and NAT-PMP).
+    #[serde(rename = "btMapPort", default = "default_bt_map_port")]
+    pub bt_map_port: bool,
     #[serde(rename = "btEncryptionMode", default)]
     pub bt_encryption_mode: TorrentEncryptionMode,
     #[serde(rename = "btAnonymousMode", default = "default_bt_anonymous_mode")]
@@ -260,6 +263,10 @@ pub fn default_bt_enable_pex() -> bool {
 }
 
 pub fn default_bt_enable_lsd() -> bool {
+    true
+}
+
+pub fn default_bt_map_port() -> bool {
     true
 }
 
@@ -427,6 +434,7 @@ impl Default for ServerSettings {
             bt_enable_dht: default_bt_enable_dht(),
             bt_enable_pex: default_bt_enable_pex(),
             bt_enable_lsd: default_bt_enable_lsd(),
+            bt_map_port: default_bt_map_port(),
             bt_encryption_mode: TorrentEncryptionMode::default(),
             bt_anonymous_mode: default_bt_anonymous_mode(),
             bt_allow_multiple_connections_per_ip: default_bt_allow_multiple_connections_per_ip(),
@@ -465,11 +473,12 @@ impl Default for ServerSettings {
 /// Returns server settings in the SettingsResponse format expected by stremio-core
 /// Response format: { "baseUrl": "http://...", "values": { ...settings } }
 pub async fn get_settings(State(state): State<AppState>) -> impl IntoResponse {
-    let settings = state.settings.read().await;
+    let mut values = json!(&*state.settings.read().await);
+    values["btPortStatus"] = crate::router_port::status().into();
     Json(json!({
         "baseUrl": state.base_url.clone(),
         "options": [],
-        "values": settings.clone()
+        "values": values
     }))
 }
 
@@ -555,6 +564,7 @@ pub async fn update_settings(state: &AppState, payload: &Value) -> anyhow::Resul
         update_bool_setting(obj, "btEnableDht", &mut settings.bt_enable_dht);
         update_bool_setting(obj, "btEnablePex", &mut settings.bt_enable_pex);
         update_bool_setting(obj, "btEnableLsd", &mut settings.bt_enable_lsd);
+        update_bool_setting(obj, "btMapPort", &mut settings.bt_map_port);
         if let Some(mode) = obj
             .get("btEncryptionMode")
             .and_then(parse_torrent_encryption_mode)
@@ -720,6 +730,7 @@ pub async fn update_settings(state: &AppState, payload: &Value) -> anyhow::Resul
         bt_enable_dht: settings.bt_enable_dht,
         bt_enable_pex: settings.bt_enable_pex,
         bt_enable_lsd: settings.bt_enable_lsd,
+        bt_map_port: settings.bt_map_port,
         bt_encryption_mode: settings.bt_encryption_mode,
         bt_anonymous_mode: settings.bt_anonymous_mode,
         bt_allow_multiple_connections_per_ip: settings.bt_allow_multiple_connections_per_ip,
@@ -752,6 +763,8 @@ pub async fn update_settings(state: &AppState, payload: &Value) -> anyhow::Resul
         .download_engine
         .update_torrent_settings(&new_profile, &new_privacy)
         .await;
+
+    crate::router_port::changed();
 
     state.engine.set_seeding_enabled(seeding_enabled);
     state.download_engine.set_seeding_enabled(seeding_enabled);

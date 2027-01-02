@@ -16,8 +16,8 @@ jobs:
     container: ubuntu:22.04
     steps:
       - run: apt-get update -qq && apt-get install -y -qq git ca-certificates
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v5
         with:
           path: |
             build/linux/libtorrent
@@ -31,7 +31,7 @@ jobs:
           key: linux-${{ hashFiles('server/Cargo.lock', 'core/Cargo.lock', 'packaging/versions.env', 'packaging/linux/*.sh') }}
           restore-keys: linux-
       - run: bash packaging/linux/build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux
           path: dist/*
@@ -42,19 +42,19 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: gh release view models-1 >/dev/null 2>&1 || bash packaging/build-model.sh
 
   windows:
     needs: linux
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
         with:
           name: linux
           path: dist
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: |
             ~\AppData\Local\vcpkg\archives
@@ -65,7 +65,7 @@ jobs:
       # A short folder: some C sources go past the 260 characters of Windows paths under the default one.
       - run: packaging/windows/build.ps1 -Work D:\w
         shell: pwsh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: windows
           path: dist/*windows*
@@ -77,8 +77,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true

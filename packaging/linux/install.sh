@@ -239,6 +239,8 @@ start_server() {
   say "Starting"
   local first=0 i
   [ -e $DATA/config/stremio-server/settings.json ] || first=1
+  # The settings and the accounts are for the server and the administrators only.
+  install -d -o $USR -g $USR -m 700 $DATA/config
   systemctl enable --quiet $SVC
   systemctl restart $SVC
   for i in $(seq 60); do

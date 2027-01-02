@@ -515,6 +515,40 @@ pub(crate) async fn forget(state: &AppState, hash: &str) -> bool {
     true
 }
 
+/// A source that never found its film leaves an empty folder, and one opened while its film was being
+/// deleted makes it again. Those without a torrent of this session or of the cache go away.
+pub(crate) async fn remove_empty_folders(state: &AppState) {
+    let mut open: HashSet<String> = HashSet::new();
+    for engine in [&state.engine, &state.download_engine] {
+        open.extend(engine.list_engines().await.into_iter().map(|hash| hash.to_lowercase()));
+    }
+    let dir = torrent_dir(&cache_root(state).await);
+    let _ = tokio::task::spawn_blocking(move || remove_empty_in(&dir, &open, std::time::Duration::from_secs(600))).await;
+}
+
+/// Only folders untouched for `age`: a torrent being added has its folder before anything else.
+fn remove_empty_in(dir: &FsPath, open: &HashSet<String>, age: std::time::Duration) -> usize {
+    let Ok(entries) = std::fs::read_dir(dir) else { return 0 };
+    let mut removed = 0;
+    for path in entries.flatten().map(|e| e.path()) {
+        let Some(hash) = path.file_name().and_then(|n| n.to_str()).map(str::to_lowercase) else { continue };
+        let rests = std::fs::metadata(&path).and_then(|m| m.modified()).is_ok_and(|at| at.elapsed().is_ok_and(|t| t >= age));
+        if !enginefs::torrent_root::is_torrent_folder(dir, &path) || open.contains(&hash) || !rests
+            || dir.join(".metadata").join(format!("{hash}.torrent")).exists()
+        {
+            continue;
+        }
+        // What libtorrent keeps for itself is of no use without the torrent. Any other file stays, and
+        // then the folder does too: this removes only empty ones.
+        let parts = path.join(format!(".{hash}.parts"));
+        if parts.is_file() && std::fs::read_dir(&path).is_ok_and(|files| files.count() == 1) {
+            let _ = std::fs::remove_file(parts);
+        }
+        removed += usize::from(std::fs::remove_dir(&path).is_ok());
+    }
+    removed
+}
+
 /// Torrents that may leave the cache, those untouched for longer first: not pinned, not being watched
 /// and not being downloaded. Being in the session is not enough to stay: it also holds films already left.
 pub(crate) async fn unused(state: &AppState) -> Vec<String> {
@@ -1385,3 +1419,29 @@ mod series_tests {
     }
 }
 
+#[cfg(test)]
+mod folder_tests {
+    use super::*;
+
+    #[test]
+    fn only_empty_folders_without_a_torrent_go_away() {
+        let dir = std::env::temp_dir().join(format!("krikas-empty-{}", std::process::id()));
+        let hash = |c: &str| c.repeat(40);
+        for c in ["a", "b", "c", "d", "e"] {
+            std::fs::create_dir_all(dir.join(hash(c))).unwrap();
+        }
+        std::fs::create_dir_all(dir.join(".metadata")).unwrap();
+        std::fs::create_dir_all(dir.join("An older film")).unwrap();
+        std::fs::write(dir.join(hash("b")).join("film.mkv"), b"x").unwrap();
+        std::fs::write(dir.join(".metadata").join(format!("{}.torrent", hash("c"))), b"x").unwrap();
+        std::fs::write(dir.join(hash("e")).join(format!(".{}.parts", hash("e"))), b"x").unwrap();
+        let open = HashSet::from([hash("d")]);
+        assert_eq!(remove_empty_in(&dir, &open, std::time::Duration::from_secs(600)), 0);
+        assert_eq!(remove_empty_in(&dir, &open, std::time::Duration::ZERO), 2);
+        for (c, stays) in [("a", false), ("b", true), ("c", true), ("d", true), ("e", false)] {
+            assert_eq!(dir.join(hash(c)).exists(), stays, "{c}");
+        }
+        assert!(dir.join("An older film").exists() && dir.join(".metadata").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

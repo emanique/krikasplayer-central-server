@@ -41,6 +41,8 @@ const SECTIONS: { title: string, fields: Field[] }[] = [
             { key: 'btEnableDht', label: 'DHT', description: 'Encontra peers sem depender dos trackers. Recomendado ligado.', kind: 'bool' },
             { key: 'btEnablePex', label: 'Troca de peers (PEX)', description: 'Os peers ligados indicam outros peers. Recomendado ligado.', kind: 'bool' },
             { key: 'btEnableLsd', label: 'Descoberta local (LSD)', description: 'Procura peers na rede local (outros clientes torrent em casa).', kind: 'bool' },
+            { key: 'btMapPort', label: 'Abrir a porta no router', description: 'Pede a porta dos torrents (UPnP e NAT-PMP) só ao router por onde o servidor sai para a internet, e a mais nenhum da rede.', kind: 'bool' },
+            { key: 'btPortStatus', label: 'Porta no router', description: 'O que o router respondeu ao último pedido.', kind: 'readonly' },
             { key: 'btEncryptionMode', label: 'Encriptação', description: 'Permitir aceita peers com e sem encriptação. Exigir pode esconder o tráfego do operador mas reduz peers.', kind: 'select', options: [{ label: 'Permitir', value: 0 }, { label: 'Exigir', value: 1 }, { label: 'Desligar', value: 2 }] },
             { key: 'btAnonymousMode', label: 'Modo anónimo', description: 'Não envia a identificação do cliente aos peers e trackers. Pode reduzir peers.', kind: 'bool' },
             { key: 'btAllowMultipleConnectionsPerIp', label: 'Várias ligações por IP', description: 'Aceita mais de um peer com o mesmo IP (útil atrás de NAT).', kind: 'bool' },
