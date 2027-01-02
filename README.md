@@ -111,6 +111,7 @@ Solid lines are used while you watch; dotted lines are code shared when each pro
 | Finds the central server on the network | ✅ | ✅ | ✅ | comes from it |
 | MyPlaylist: the films the server keeps, in every account | ✅ | ✅ | ✅ | ✅ |
 | Continue Watching: same source and same minute on any screen of the account | ✅ | ✅ | ✅ | ✅ |
+| Continue Watching: remove a title, and a row of its own for live TV | ✅ | ✅ | ✅ | ✅ |
 | Accounts and profiles kept by your own server | ✅ | ✅ | ✅ | ✅ |
 | Live TV with programme guide (IPTV) | ✅ | ✅ | ✅ | ✅ |
 | Installs the add-ons of the server by itself | ✅ | ✅ | ✅ | ✅ |
@@ -119,6 +120,11 @@ Solid lines are used while you watch; dotted lines are code shared when each pro
 | Live Portuguese subtitles, made by the central server | ✅ | ✅ | ✅ | ✅ |
 | Video converted by the central server when needed | ✅ | ✅ | ✅ | ✅ |
 | Updates | by itself | by itself | by itself | with the server |
+
+> [!IMPORTANT]
+> **Phone and TV apps, version 1.5.1 or older:** version 1.5.2 installs beside the old app instead of replacing it, only this once. Before you uninstall the old one, follow the steps for the [Android App](https://github.com/emanique/krikasplayer-app-android#-coming-from-an-older-version) or the [Android TV App](https://github.com/emanique/krikasplayer-app-androidtv#-coming-from-an-older-version).
+>
+> **🇵🇹 Apps de telemóvel e TV, 1.5.1 ou anterior:** a 1.5.2 instala-se ao lado da antiga, só desta vez. Antes de desinstalar a antiga, siga os passos do [telemóvel](https://github.com/emanique/krikasplayer-app-android#-vir-da-151-ou-anterior) ou da [TV](https://github.com/emanique/krikasplayer-app-androidtv#-vir-da-151-ou-anterior).
 
 ## 🚀 Install
 
